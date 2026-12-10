@@ -40,3 +40,8 @@ FibrePlans.zip
 *.html
 !index.html
 *.py
+
+# Local About page visual QA
+/scripts/shoot.mjs
+/.playwright-cli/about-shoot/
+

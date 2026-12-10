@@ -1,37 +1,15 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { Reveal } from "@/components/common/Reveal";
 
 export default function AboutCTA() {
   return (
-    <section aria-labelledby="about-cta-heading" className="bg-paper py-24 lg:py-32">
+    <section aria-labelledby="about-cta-heading" className="bg-paper py-20 sm:py-24 lg:py-28">
       <div className="container-lattice text-center">
-        <Reveal>
-          <h2 id="about-cta-heading" className="ff-serif mx-auto max-w-3xl text-3xl font-medium leading-tight text-[#072146] sm:text-4xl lg:text-5xl">
-            Your neighbourhood. Your connection. Your Fibrehood.
-          </h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-ink-soft">
-            See what fibre reaches you &mdash; and take the next step toward a connection that&rsquo;s built to last.
-          </p>
-        </Reveal>
-        <Reveal delay={0.16}>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/coverage"
-              className="inline-flex items-center gap-2 bg-signal px-7 py-3.5 text-sm font-semibold text-paper transition-colors hover:bg-signal-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
-            >
-              Check coverage <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/plans"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-signal underline decoration-loop underline-offset-8 transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
-            >
-              View service plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </Reveal>
+        <h2 id="about-cta-heading" className="font-heading mx-auto max-w-4xl text-balance text-3xl font-bold leading-tight tracking-[-0.03em] text-signal sm:text-4xl lg:text-5xl">Your neighbourhood. Your connection. Your Fibrehood.</h2>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <Link to="/coverage" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-loop px-6 py-3 text-sm font-bold text-signal transition-[background-color,transform] hover:bg-loop-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-signal active:translate-y-px sm:px-7">Check coverage <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          <Link to="/plans" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-signal/25 bg-transparent px-6 py-3 text-sm font-semibold text-signal transition-[background-color,border-color,transform] hover:border-signal hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-signal active:translate-y-px sm:px-7">View fibre plans <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        </div>
       </div>
     </section>
   );
