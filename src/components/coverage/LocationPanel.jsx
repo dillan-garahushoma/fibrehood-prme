@@ -12,9 +12,7 @@ const TABS = [
 const fieldClass =
   "h-11 w-full rounded-lg border border-line bg-paper px-3.5 text-sm text-ink outline-none transition-shadow placeholder:text-ink-soft/50 focus:border-loop focus:ring-2 focus:ring-loop/25";
 
-// Real places from the coverage dataset — cycled in the address field so the
-// idle state demonstrates the exact thing it's for, instead of decorating it.
-const LIVE_EXAMPLES = ["10 Mbovu Road, Southview", "Tafara Flats, Harare", "Norton, Mashonaland West"];
+const LIVE_EXAMPLES = [];
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -28,7 +26,7 @@ function useLiveAddressHint(active) {
   );
 
   useEffect(() => {
-    if (!active) {
+    if (!active || LIVE_EXAMPLES.length === 0) {
       setText("");
       return;
     }
@@ -152,7 +150,7 @@ export function LocationPanel({ onResolve }) {
   const checkAddress = () => {
     const matches = searchAddresses(query);
     if (matches.length === 0) {
-      setError("We couldn't match that address to a known Fibrehood location. Include the suburb or town, use your location, or choose your area.");
+      setError("Verified coverage data is not available yet. Contact Fibrehood to ask about your address.");
       return;
     }
     if (matches.length > 1) {
@@ -301,6 +299,8 @@ export function LocationPanel({ onResolve }) {
               </button>
             </div>
           </div>
+        ) : getTowns().length === 0 ? (
+          <p className="mt-5 text-sm leading-relaxed text-ink-soft">Verified area data will be added here when it is available.</p>
         ) : (
           <div className="mt-5 space-y-4">
             <Select

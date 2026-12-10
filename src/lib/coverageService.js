@@ -1,6 +1,5 @@
-// CoverageService — the single abstraction the UI talks to for everything
-// coverage-related. Today it reads dev fixtures; tomorrow it can be swapped for
-// a real GIS / serviceability backend without changing any UI code.
+// CoverageService — the single abstraction for coverage-related UI.
+// Existing locality and deployment fixtures stay available; UI results remain pending until verified GIS data arrives.
 //
 // Two separate concepts, deliberately not merged into one enum:
 //   • resolution  — how precisely we located the customer (EXACT/AREA/NEARBY/NOT_FOUND)

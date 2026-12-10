@@ -1,8 +1,9 @@
-import React, { useEffect } from "react";
-import { MapContainer, TileLayer, Polygon, Marker, Tooltip, useMap, ZoomControl } from "react-leaflet";
+import React, { useEffect, useState } from "react";
+import { MapContainer, TileLayer, Polygon, Marker, Tooltip, GeoJSON, useMap, ZoomControl } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { statusMeta } from "@/data/coverageStatus";
+import { loadCoverageGeoJSONLayers } from "@/data/coverageGeoJSONLoader";
 
 const ZIM_CENTER = [-18.6, 29.6];
 
@@ -59,6 +60,23 @@ export function CoverageMap({
   interactive = true,
   ariaLabel
 }) {
+  const [layers, setLayers] = useState([]);
+  const [visibleLayers, setVisibleLayers] = useState({ rollout: true, network: true });
+
+  useEffect(() => {
+    let current = true;
+    loadCoverageGeoJSONLayers()
+      .then((loaded) => {
+        if (!current) return;
+        setLayers(loaded);
+        setVisibleLayers({ rollout: true, network: true });
+      })
+      .catch(() => {
+        if (current) setLayers([]);
+      });
+    return () => { current = false; };
+  }, []);
+
   return (
     <div
       className={`fh-coverage-map isolate ${className || "relative h-full w-full overflow-hidden"}`}
@@ -116,8 +134,47 @@ export function CoverageMap({
           );
         })}
 
+        {layers.filter((layer) => visibleLayers[layer.kind]).map((layer) => (
+          <GeoJSON
+            key={layer.id}
+            data={layer.data}
+            style={(feature) => ({
+              color: layer.kind === "network" ? "#072248" : "#FFCC00",
+              weight: layer.kind === "network" ? 4 : 2,
+              opacity: 0.9,
+              fillColor: layer.kind === "network" ? "#072248" : "#FFCC00",
+              fillOpacity: 0.18,
+            })}
+            onEachFeature={(feature, layerFeature) => {
+              const name = feature.properties?.name;
+              if (name) layerFeature.bindTooltip(name, { sticky: true });
+            }}
+          />
+        ))}
+
         {marker && <Marker position={[marker.lat, marker.lng]} icon={locationIcon} />}
       </MapContainer>
+
+      <fieldset className="absolute left-3 top-3 z-[1000] rounded-2xl border border-paper/80 bg-paper/95 p-2 shadow-[0_12px_30px_-16px_rgba(7,34,72,0.45)] sm:left-5 sm:top-5 sm:p-2.5">
+        <legend className="sr-only">Coverage map layers</legend>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: "rollout", label: "FTTH rollout areas", color: "bg-loop" },
+            { id: "network", label: "Network coverage", color: "bg-signal" },
+          ].map((layer) => (
+            <button
+              key={layer.id}
+              type="button"
+              aria-pressed={Boolean(visibleLayers[layer.id])}
+              onClick={() => setVisibleLayers((current) => ({ ...current, [layer.id]: !current[layer.id] }))}
+              className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal sm:px-4 sm:text-sm ${visibleLayers[layer.id] ? "border-line bg-paper text-signal" : "border-transparent bg-fog text-ink-soft"}`}
+            >
+              <span aria-hidden="true" className={`h-3.5 w-3.5 rounded ${layer.color} ${visibleLayers[layer.id] ? "opacity-100" : "opacity-30"}`} />
+              {layer.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
       {children}
     </div>

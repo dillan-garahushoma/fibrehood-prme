@@ -129,7 +129,7 @@ export function CoverageResultPanel({ checking, result, onPrimary, onReset }) {
       <motion.div variants={itemVariants} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-ink-soft">
         {isLive && exact && (
           <Link to="/plans" className="inline-flex items-center gap-1.5 transition-colors hover:text-ink">
-            View fibre plans
+            View Service Plans
           </Link>
         )}
         <a
