@@ -1,16 +1,22 @@
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionLabel } from "@/components/common/SectionLabel";
-import { Image } from "@/components/ui/image";
-import { ABOUT_IMAGES } from "@/data/aboutContent";
 
 export default function AboutStory() {
+  const photoRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: photoRef, offset: ["start end", "end start"] });
+  const imageY = useTransform(scrollYProgress, [0, 1], ["-3%", "3%"]);
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.1]);
+
   return (
     <section aria-labelledby="about-story-heading" className="bg-paper py-24 lg:py-32">
       <div className="container-lattice">
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
             <Reveal><SectionLabel>The Fibrehood Story</SectionLabel></Reveal>
-            <Reveal delay={0.08}>
+            <Reveal>
               <h2 id="about-story-heading" className="font-heading mt-6 text-3xl font-bold leading-[1.15] tracking-tighter text-signal sm:text-4xl lg:text-[2.75rem]">
                 Connection shouldn&rsquo;t depend on where you happen to live.
               </h2>
@@ -24,8 +30,8 @@ export default function AboutStory() {
             </Reveal>
           </div>
           <Reveal delay={0.12}>
-            <div className="relative h-72 overflow-hidden sm:h-96 lg:h-[30rem]">
-              <Image src={ABOUT_IMAGES.story} alt="A Zimbabwean neighbourhood street at golden hour" fittingType="fill" className="h-full w-full" />
+            <div ref={photoRef} className="relative h-72 overflow-hidden rounded-2xl sm:h-96 lg:h-[30rem]">
+              <motion.img src="/images/partners-estate.jpg" alt="A residential estate surrounded by the neighbourhood it serves" loading="lazy" style={reduceMotion ? undefined : { y: imageY, scale: imageScale }} className="h-full w-full object-cover" />
             </div>
           </Reveal>
         </div>

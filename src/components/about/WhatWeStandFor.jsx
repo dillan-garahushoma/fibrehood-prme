@@ -1,5 +1,5 @@
 import { Coins, Users, ShieldCheck } from "lucide-react";
-import { NAVY, GOLD, Reveal } from "./aboutHooks";
+import { Reveal } from "./aboutHooks";
 
 export const VALUES = [
   { id: "affordability", icon: Coins, accent: "navy", title: "Affordability", description: "Quality internet that fits more lives." },
@@ -8,46 +8,29 @@ export const VALUES = [
 ];
 
 export function ValueCard({ value, delay = 0 }) {
-  const Icon = value.icon;
-  const isGold = value.accent === "gold";
-
   return (
-    <Reveal delay={delay} className="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
-      <span
-        className="mb-5 flex h-14 w-14 items-center justify-center rounded-full transition-transform duration-500 group-hover:scale-110"
-        style={{ backgroundColor: isGold ? GOLD : NAVY }}
-      >
-        <Icon className="h-6 w-6" style={{ color: isGold ? NAVY : "#FFFFFF" }} strokeWidth={1.75} aria-hidden="true" />
-      </span>
-      <h3 className="mb-2 text-xl font-extrabold" style={{ color: NAVY }}>
+    <Reveal delay={delay} className="group grid gap-2 border-t border-signal/15 py-5 transition-colors duration-300 hover:border-loop sm:grid-cols-[0.8fr_1.2fr] sm:items-baseline sm:gap-8">
+      <h3 className="font-heading text-xl font-bold tracking-tight text-signal sm:text-2xl">
         {value.title}
       </h3>
-      <p className="mb-4 text-sm leading-relaxed text-slate-500">{value.description}</p>
-      <span
-        className="block h-1 w-8 rounded-full transition-all duration-500 group-hover:w-12"
-        style={{ backgroundColor: GOLD }}
-        aria-hidden="true"
-      />
+      <p className="max-w-lg text-sm leading-relaxed text-ink-soft sm:text-base">{value.description}</p>
     </Reveal>
   );
 }
 
 export default function WhatWeStandFor({ values = VALUES }) {
   return (
-    <section className="px-6 py-16">
-      <div className="mx-auto max-w-7xl">
+    <section className="bg-paper px-6 py-20 sm:py-24">
+      <div className="mx-auto grid max-w-7xl gap-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <Reveal>
-          <div className="mb-4 flex items-center gap-3">
-            <span className="h-0.5 w-8" style={{ backgroundColor: GOLD }} aria-hidden="true" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">What We Stand For</span>
-          </div>
-          <h2 className="mb-3 text-3xl font-extrabold leading-tight sm:text-4xl" style={{ color: NAVY }}>
-            Three things we&apos;ll never compromise on
+          <h2 className="max-w-lg font-heading text-3xl font-bold leading-tight tracking-tight text-signal sm:text-4xl">
+            What We Stand For
           </h2>
-          <p className="mb-10 text-base text-slate-500">A fairer, more connected future for everyone.</p>
+          <p className="mt-5 max-w-sm text-lg font-semibold leading-relaxed text-signal">Three things we&apos;ll never compromise on</p>
+          <p className="mt-2 max-w-sm text-base leading-relaxed text-ink-soft">A fairer, more connected future for everyone.</p>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div>
           {values.map((value, i) => (
             <ValueCard key={value.id} value={value} delay={i * 0.1} />
           ))}

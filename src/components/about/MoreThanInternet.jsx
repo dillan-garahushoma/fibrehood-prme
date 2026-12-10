@@ -1,11 +1,7 @@
 import { NAVY, GOLD, useInView, Reveal } from "./aboutHooks";
 
-export default function MoreThanInternet({
-  imageSrc = "/images/about/connectivity-banner.jpg",
-  imageAlt = "A boy drawing at sunset outside his home",
-}) {
+export default function MoreThanInternet() {
   const [ref, isInView] = useInView(0.3);
-  const resolvedSrc = imageSrc || "/images/about/connectivity-banner.jpg";
 
   return (
     <section className="bg-white pt-16 overflow-hidden">
@@ -16,29 +12,15 @@ export default function MoreThanInternet({
             className="mb-8 font-heading text-3xl font-bold leading-[1.15] tracking-tighter text-signal sm:text-4xl lg:text-[2.5rem]"
             style={{ color: NAVY }}
           >
-            Connectivity is what makes possible
+            Connectivity makes more possible
           </h2>
         </Reveal>
       </div>
 
       {/* Full-bleed image with bottom-left text overlay */}
       <div ref={ref} className="relative h-[60vh] min-h-[380px] w-full overflow-hidden">
-        <img
-          src={resolvedSrc}
-          alt={imageAlt}
-          onError={(e) => {
-            if (e.currentTarget.src.indexOf("kid1.jpg") === -1) {
-              e.currentTarget.src = "/images/kid1.jpg";
-            }
-          }}
-          className="h-full w-full object-cover"
-          style={{
-            animation: isInView ? "fh-slow-zoom 18s ease-in-out infinite alternate" : "none",
-          }}
-        />
-
-        {/* Gradient for legibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+        <img src="/images/about/connectivity-banner.jpg" alt="A student maps out ideas for a brighter connected future" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-signal-deep/75 via-signal-deep/30 to-transparent" aria-hidden="true" />
 
         {/* Text pinned bottom-left */}
         <div className="absolute bottom-10 left-6 sm:bottom-16 sm:left-12 max-w-lg">

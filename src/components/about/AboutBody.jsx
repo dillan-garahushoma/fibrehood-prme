@@ -6,21 +6,21 @@ import OurPeople from "./OurPeople";
 import CustomerCommitment from "./CustomerCommitment";
 import OurBelief from "./OurBelief";
 import { TodaySection } from "./AboutLikedSections";
-import Testimonials from "@/components/home/Testimonials";
 import AboutCTA from "./AboutCTA";
+import AboutTestimonials from "./AboutTestimonials";
 
-export default function AboutBody({ images = {} }) {
+export default function AboutBody() {
   return (
     <>
       <AboutStory />
       <WhatWeStandFor />
-      <MoreThanInternet imageSrc={images.connectivity} />
-      <OurImpact />
-      <OurPeople imageSrc={images.people} medalImageSrc={images.medal} />
       <CustomerCommitment />
-      <OurBelief imageSrc={images.belief} />
+      <OurImpact />
+      <MoreThanInternet />
+      <OurPeople />
+      <OurBelief />
       <TodaySection />
-      <Testimonials />
+      <AboutTestimonials />
       <AboutCTA />
     </>
   );

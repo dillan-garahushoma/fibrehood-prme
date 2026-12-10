@@ -28,7 +28,7 @@ export default function AboutCTA() {
               to="/plans"
               className="inline-flex items-center gap-2 text-sm font-semibold text-signal underline decoration-loop underline-offset-8 transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
             >
-              View fibre plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              View service plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </Reveal>
