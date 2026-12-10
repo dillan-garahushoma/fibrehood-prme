@@ -1,78 +1,60 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import CoverFlowCarousel from "@/components/ui/CoverflowCarousel";
-import { FIBRE_PRICING } from "@/data/fibrePricing";
-import Reveal from "@/components/common/Reveal";
+import { ArrowRight, BriefcaseBusiness, Check } from "lucide-react";
+import { PlanCard } from "@/components/plans/PlanCard";
+import { PLANS } from "@/data/plans";
 
-// Homepage featured pricing gateway: residential ladder (Starter → Smart → Pro)
-// plus the Ultra-Home teaser card. SME plans live only on /plans.
-const FEATURED_ITEMS = [
-  ...FIBRE_PRICING.filter((p) => p.category === "home"),
-  FIBRE_PRICING.find((p) => p.id === "sme-offer"),
-];
+const HOME_PLANS = PLANS.filter((plan) => plan.segment === "home");
+const INCLUSIONS = ["Unlimited data", "Free installation", "Router included", "No lock-in"];
 
 export default function FeaturedPricing() {
   return (
-    <section className="relative w-full overflow-hidden">
-      {/* Section-wide background — stronger, covers header → carousel → footer */}
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        <div className="absolute inset-0 bg-grid" style={{ opacity: 0.6 }} />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 32%, rgba(255,204,0,0.14) 0%, transparent 55%), linear-gradient(180deg, #FFFFFF 0%, #EAEFF5 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 62%, rgba(7,34,72,0.08) 0%, transparent 65%)",
-          }}
-        />
-      </div>
+    <section className="bg-paper pt-16 pb-12 sm:pt-20 sm:pb-14">
+      <div className="container-lattice">
+        <header className="mx-auto max-w-3xl text-center">
+          <span className="eyebrow justify-center">
+            <span className="h-px w-6 bg-loop" />
+            Home fibre
+          </span>
+          <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight text-signal sm:text-4xl">Choose your plan</h2>
+          <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-ink-soft">
+            {INCLUSIONS.map((item) => (
+              <li key={item} className="inline-flex items-center gap-2">
+                <Check aria-hidden="true" className="h-4 w-4 text-signal" strokeWidth={2.5} />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </header>
 
-      <div className="relative z-10">
-        {/* Section framing */}
-        <div className="container-lattice pt-16 pb-6 text-center">
-          <Reveal>
-            <div className="eyebrow justify-center mb-4">
-              <span style={{ width: "28px", height: "1px", background: "linear-gradient(90deg, transparent, hsl(var(--loop)))" }} />
-              Residential Fibre Plans
-            </div>
-            <h2
-              className="font-heading text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-tighter text-balance"
-              style={{ color: "#072146" }}
-            >
-              SELECT THE FIBRE SERVICE SUITABLE TO YOUR NEEDS
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-ink-soft max-w-xl mx-auto text-balance">
-              From light browsing to a fully connected household. Free installation, Wi-Fi router included, month-to-month — no lock-in.
-            </p>
-          </Reveal>
+        <div className="mt-9 grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {HOME_PLANS.map((plan) => (
+            <PlanCard key={plan.id} plan={plan} compact fillOnEnter />
+          ))}
         </div>
 
-        {/* Carousel — starts on the first card, resets on re-entry, autoplay kept */}
-        <CoverFlowCarousel
-          items={FEATURED_ITEMS}
-          sectionLabel={null}
-          autoplay={true}
-          autoplayDelay={5000}
-          startIndex={0}
-          transparent
-        />
-
-        {/* Compare all plans gateway */}
-        <div className="container-lattice pb-16 pt-2 flex items-center justify-center">
+        <div className="mt-8 text-center">
           <Link
-            to="/plans"
-            className="group inline-flex items-center gap-2 rounded-full border border-[#072146]/10 bg-[#FFCC00] px-5 py-3 text-sm font-semibold text-[#072146] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_0_4px_rgba(255,204,0,0.22),0_8px_22px_rgba(255,204,0,0.35)] focus:outline-none focus:ring-2 focus:ring-[#FFCC00]/60"
+            to="/coverage"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-loop px-6 py-3 text-sm font-bold text-on-yellow-button shadow-[0_8px_20px_-10px_rgba(7,34,72,0.45)] transition hover:bg-loop-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
           >
-            Compare all plans
-            <ArrowRight size={15} strokeWidth={2.5} className="transition-transform group-hover:translate-x-1" />
+            Check coverage at your address <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
+        </div>
+
+        <div className="mt-9 flex flex-col gap-4 rounded-2xl border border-line bg-paper p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <p className="flex items-center gap-3 text-base text-signal sm:text-lg">
+            <BriefcaseBusiness className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span><strong>Business fibre</strong><span className="text-ink-soft"> · symmetric speeds from US$75/month</span></span>
+          </p>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 sm:justify-end">
+            <Link to="/plans#business" className="inline-flex min-h-11 items-center gap-2 font-semibold text-signal underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-signal">
+              View business plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link to="/plans" className="inline-flex min-h-11 items-center gap-2 font-semibold text-signal underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-signal">
+              Compare all plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

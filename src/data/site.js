@@ -1,30 +1,30 @@
 // Centralized site configuration for Fibrehood.
 export const SITE = {
   name: "Fibrehood",
-  tagline: "Bridging the access gap",
+  tagline: "Potential Lives Everywhere",
   whatsapp: "263784416605",
   phone: "+263 784 416 605",
   email: "support@fibrehood.co.zw",
   region: "Zimbabwe",
-  hours: "Contact Fibrehood directly",
+  hours: "Mon–Sun, 8am–8pm",
   social: [
-    { label: "Facebook", href: "#" },
-    { label: "X", href: "#" },
-    { label: "LinkedIn", href: "#" },
-    { label: "Instagram", href: "#" }
+    { label: "Facebook", href: "https://www.facebook.com/p/Fibrehood-61557568381061/" },
+    // TODO: client to provide X and Instagram profile URLs; keep them hidden until supplied.
+    { label: "X", href: null },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/fibrehood" },
+    { label: "Instagram", href: null }
   ],
   legal: {
     entity: "Fibrehood",
-    jurisdiction: "Your region"
+    jurisdiction: null
   }
 };
 
 export const NAV_LINKS = [
-  { label: "Home", to: "/" },
-  { label: "Fibre Plans", to: "/plans" },
+  { label: "Service Plans", to: "/plans" },
   { label: "Coverage", to: "/coverage" },
   { label: "About", to: "/about" },
-  { label: "Fibre Installation", to: "/fibre-installation" },
+  { label: "Partner With Us", to: "/partners" },
   { label: "Support", to: "/faq" },
   { label: "Contact", to: "/contact" }
 ];

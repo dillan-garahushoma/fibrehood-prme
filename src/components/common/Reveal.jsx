@@ -1,6 +1,5 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { cn } from "@/lib/utils";
 
 /**
  * Lightweight scroll-reveal wrapper. Respects prefers-reduced-motion.

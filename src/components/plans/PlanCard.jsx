@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import {
   ArrowRight,
   ArrowLeftRight,
@@ -7,15 +7,66 @@ import {
   Home,
   Building2,
 } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { formatSpeed } from "@/data/plans";
 import { WA_INTENTS } from "@/data/site";
 import { cn } from "@/lib/utils";
 
-export function PlanCard({ plan, selected = false, onToggle, onSelectPackage }) {
+export function PlanCard({ plan, selected = false, onToggle, onSelectPackage, compact = false, fillOnEnter = false }) {
   const isBiz = plan.segment === "business";
   const isSymmetric = plan.download === plan.upload;
   const reduce = useReducedMotion();
+  const fillRef = useRef(null);
+  const fillInView = useInView(fillRef, { once: true, amount: 0.25 });
+  const fillPopular = Boolean(compact && fillOnEnter && plan.popular && !reduce);
+
+  if (compact) {
+    const isHomePlan = plan.segment === "home";
+    const heading = isHomePlan ? plan.name.replace(" Home Connect", "") : plan.name;
+    return (
+      <article ref={fillRef} className={cn(
+        "group relative flex h-full min-h-[15rem] flex-col rounded-2xl border px-6 pb-6 pt-7 shadow-[0_18px_38px_-28px_rgba(7,34,72,0.38)] transition-transform duration-300",
+        !reduce && "hover:-translate-y-1",
+        fillPopular ? "border-line bg-paper text-paper" : plan.popular ? "border-signal bg-signal text-paper" : "border-line bg-paper text-signal"
+      )}>
+        {fillPopular && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 rounded-2xl bg-signal"
+            initial={{ clipPath: "inset(100% 0 0)" }}
+            animate={{ clipPath: fillInView ? "inset(0% 0 0)" : "inset(100% 0 0)" }}
+            transition={{ duration: 0.95, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          />
+        )}
+        {plan.popular && (
+          <span className="absolute -top-3 left-7 z-20 rounded-full bg-loop px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-signal shadow-[0_5px_14px_-8px_rgba(7,34,72,0.45)]">
+            Most popular
+          </span>
+        )}
+        <h3 className="relative z-10 font-heading text-xs font-extrabold uppercase tracking-[0.16em] text-current">{heading}</h3>
+        <p className={cn("relative z-10 mt-1 text-sm", plan.popular ? "text-paper/75" : "text-ink-soft")}>
+          {isHomePlan ? "Home Connect" : plan.summary}
+        </p>
+        <div className="relative z-10 mt-5 flex items-baseline gap-2">
+          <span className="font-heading text-4xl font-extrabold tracking-tight text-current">
+            {plan.currency === "USD" ? "US$" : "$"}{plan.price}
+          </span>
+          <span className={cn("text-sm", plan.popular ? "text-paper/75" : "text-ink-soft")}>per month</span>
+        </div>
+        <div className={cn("relative z-10 mt-5 border-t pt-4", plan.popular ? "border-paper/20" : "border-line")}>
+          <span className={cn(
+            "inline-flex rounded-full px-3 py-1.5 text-xs font-bold",
+            plan.popular ? "bg-loop/20 text-loop" : "bg-fog text-signal"
+          )}>
+            Up to {formatSpeed(plan.download)}
+          </span>
+          {isHomePlan && (
+            <p className={cn("mt-2 text-sm leading-snug", plan.popular ? "text-paper/80" : "text-ink-soft")}>{plan.summary}</p>
+          )}
+        </div>
+      </article>
+    );
+  }
 
   return (
     <div
@@ -140,7 +191,7 @@ export function PlanCard({ plan, selected = false, onToggle, onSelectPackage }) 
       </div>
 
       {/* Plan-differentiating features only — section header covers the shared inclusions */}
-      <div className="relative z-10 flex-1 p-5 pt-4">
+      {!compact && <div className="relative z-10 flex-1 p-5 pt-4">
         {plan.features?.length > 0 && (
           <ul className="space-y-3">
             {plan.features.map((feature) => (
@@ -154,10 +205,10 @@ export function PlanCard({ plan, selected = false, onToggle, onSelectPackage }) 
             ))}
           </ul>
         )}
-      </div>
+      </div>}
 
       {/* CTAs — checkbox compare + single primary action + quiet WhatsApp link */}
-      <div className="relative z-10 mt-auto p-5 pt-1">
+      {!compact && <div className="relative z-10 mt-auto p-5 pt-1">
         {onToggle && (
           <label className="mb-3 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-1 text-sm text-ink-soft hover:text-signal">
             <input
@@ -173,7 +224,7 @@ export function PlanCard({ plan, selected = false, onToggle, onSelectPackage }) 
         <button
           type="button"
           onClick={() => onSelectPackage?.(plan.id)}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-loop px-4 py-3 text-sm font-bold text-signal transition-colors hover:bg-loop-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-loop px-4 py-3 text-sm font-bold text-on-yellow-button transition-colors hover:bg-loop-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
         >
           Choose this plan
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -188,7 +239,7 @@ export function PlanCard({ plan, selected = false, onToggle, onSelectPackage }) 
           <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
           Talk to us on WhatsApp
         </a>
-      </div>
+      </div>}
     </div>
   );
 }

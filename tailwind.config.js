@@ -90,7 +90,23 @@ module.exports = {
           DEFAULT: 'hsl(var(--ink))',
           soft: 'hsl(var(--ink-soft))'
         },
-        line: 'hsl(var(--line))'
+        line: 'hsl(var(--line))',
+        surface: {
+          brand: 'hsl(var(--surface-brand))',
+          'brand-deep': 'hsl(var(--surface-brand-deep))',
+          accent: 'hsl(var(--surface-accent))'
+        },
+        text: {
+          default: 'hsl(var(--text-default))',
+          muted: 'hsl(var(--text-muted))',
+          'on-dark': 'hsl(var(--text-on-dark))'
+        },
+        on: {
+          yellow: {
+            heading: 'hsl(var(--on-yellow-heading))',
+            button: 'hsl(var(--on-yellow-button))'
+          }
+        }
       },
       fontFamily: {
         heading: ['var(--font-heading)'],

@@ -15,6 +15,17 @@
     --ink-soft: 212 34% 26%;
     --line: 215 25% 88%;            /* hairline borders */
 
+    /* Semantic colour roles. Use these rather than component-specific hex values. */
+    --surface-brand: 215 83% 15%;
+    --surface-brand-deep: 215 88% 10%;
+    --surface-accent: 48 100% 50%;
+    --text-default: 209 58% 10%;
+    --text-muted: 212 34% 26%;
+    --text-on-dark: 210 20% 98%;
+    --on-yellow-heading: 215 83% 15%;
+    --on-yellow-button: 215 83% 15%;
+    --focus-ring: 48 100% 50%;
+
     /* shadcn semantic mapping */
     --background: 210 20% 98%;
     --foreground: 209 58% 10%;
@@ -114,7 +125,6 @@
     --ring: 48 100% 50%;
   }
 }
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -136,7 +146,6 @@
     color: hsl(var(--ink));
   }
 }
-
 @layer components {
   .container-lattice {
     @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;

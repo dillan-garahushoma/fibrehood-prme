@@ -1,22 +1,17 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { LoopMark } from "./LoopMark";
+import { SITE } from "@/data/site";
 
 /**
- * Fibrehood wordmark: "fibre" + infinity loop (replaces "oo") + "d".
- * The loop is rendered in Loop Yellow; the rest follows the surrounding tone.
+ * Uses the supplied Fibrehood wordmark file with the shared site tagline.
  */
 export function Logo({ className, tone = "ink", loopClass = "text-loop", showTagline = true, taglineClass }) {
-  const wordColor = tone === "light" ? "text-paper" : "text-signal";
   const tagColor = tone === "light" ? "text-paper/60" : "text-ink-soft";
+  const logoSource = tone === "light" ? "/white1.png" : "/images/fibrehood-infinity-wordmark.png";
 
   return (
     <span className={cn("inline-flex flex-col leading-none", className)}>
-      <span className={cn("flex items-end font-heading font-extrabold tracking-tighter", wordColor)}>
-        <span>fibreh</span>
-        <LoopMark className={cn("mx-[1px] mb-[0.18em] h-[0.74em] w-[1.18em] shrink-0", loopClass)} />
-        <span>d</span>
-      </span>
+      <img src={logoSource} alt="Fibrehood" className="h-7 w-[136px] object-cover object-center" />
       {showTagline && (
         <span
           className={cn(
@@ -25,7 +20,7 @@ export function Logo({ className, tone = "ink", loopClass = "text-loop", showTag
             taglineClass
           )}
         >
-          Bridging the access gap
+          {SITE.tagline}
         </span>
       )}
     </span>

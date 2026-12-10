@@ -2,11 +2,13 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { MessageCircle, Phone, Mail, MapPin } from "lucide-react";
 import { SITE, whatsappLink } from "@/data/site";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/brand/Logo";
 
 const EXPLORE = [
-  { label: "Fibre Plans", to: "/plans" },
+  { label: "Service Plans", to: "/plans" },
   { label: "Coverage", to: "/coverage" },
-  { label: "Fibre Installation", to: "/fibre-installation" },
+  { label: "Partner With Us", to: "/partners" },
   { label: "About", to: "/about" },
   { label: "Support", to: "/faq" },
   { label: "Contact", to: "/contact" }
@@ -28,22 +30,16 @@ export function Footer() {
       <div className="container-lattice relative">
         <div className="grid gap-10 py-16 md:grid-cols-12 md:gap-8 md:items-start md:py-20">
           <div className="flex flex-col md:col-span-4">
-            <div className="relative h-8 w-36 overflow-hidden" aria-hidden="true">
-              <img src="/white.png" alt="Fibrehood" className="absolute -top-12 left-0 block h-[7.5rem] w-auto object-contain md:-top-[3.7rem] md:h-[9rem]" />
-            </div>
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-paper/70">
-              Fibrehood builds direct fibre connections for homes and businesses —
-              coverage-first, locally supported, and straightforward from check to connection.
-            </p>
+            <Link to="/" aria-label="Fibrehood home" className="inline-flex w-fit">
+              <Logo tone="light" showTagline={false} />
+            </Link>
+            <p className="mt-5 max-w-xs font-heading text-xl font-semibold tracking-tight text-paper">{SITE.tagline}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href={whatsappLink("I'd like to get connected to Fibrehood.")}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-loop px-4 py-2 text-sm font-semibold text-signal transition-transform hover:scale-[1.02]"
-              >
-                <MessageCircle className="h-4 w-4" /> WhatsApp
-              </a>
+              <Button asChild variant="accent" size="lg" className="h-10 px-4 text-sm hover:scale-[1.02]">
+                <a href={whatsappLink("I'd like to get connected to Fibrehood.")} target="_blank" rel="noreferrer">
+                  <MessageCircle className="h-4 w-4" /> WhatsApp
+                </a>
+              </Button>
               <a
                 href={`tel:${SITE.phone.replace(/\s/g, "")}`}
                 className="inline-flex items-center gap-2 rounded-full border border-paper/20 px-4 py-2 text-sm font-medium text-paper transition-colors hover:bg-paper/10"
@@ -96,15 +92,29 @@ export function Footer() {
               </li>
             </ul>
             <div className="mt-5 flex flex-wrap gap-2">
-              {SITE.social.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  className="rounded-full border border-paper/20 px-3 py-1.5 text-xs text-paper/70 transition-colors hover:border-loop hover:text-loop"
-                >
-                  {s.label}
-                </a>
-              ))}
+              {SITE.social.map((social) => {
+                const className = "rounded-full border border-paper/20 px-3 py-1.5 text-xs text-paper/70 transition-colors hover:border-loop hover:text-loop";
+                return social.href ? (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={className}
+                  >
+                    {social.label}
+                  </a>
+                ) : (
+                  <span
+                    key={social.label}
+                    aria-disabled="true"
+                    title="Profile URL to be supplied by Fibrehood"
+                    className={className + " cursor-not-allowed"}
+                  >
+                    {social.label}
+                  </span>
+                );
+              })}
             </div>
           </div>
         </div>
