@@ -39,6 +39,7 @@ export default function CoverageExperience() {
   const [layerVisibility, setLayerVisibility] = useState({ rollout: true, network: true });
   const [shareOpened, setShareOpened] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [showLocationAction, setShowLocationAction] = useState(false);
 
   const suggestions = address.trim().length >= 2 ? searchAddresses(address) : [];
 
@@ -136,16 +137,18 @@ export default function CoverageExperience() {
               <label htmlFor="coverage-address" className="sr-only">Enter your street, suburb, or complex</label>
               <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
                 <Search className="h-5 w-5 shrink-0 text-ink-soft" aria-hidden="true" />
-                <input id="coverage-address" name="address" autoComplete="street-address" value={address} onChange={(event) => { setAddress(event.target.value); setStatus("idle"); setResult(null); setMarker(null); setFeedback(""); }} placeholder="Enter your street, suburb, or complex" className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-soft/70" />
+                <input id="coverage-address" name="address" autoComplete="street-address" value={address} onChange={(event) => { setAddress(event.target.value); setStatus("idle"); setResult(null); setMarker(null); setFeedback(""); }} onFocus={() => setShowLocationAction(true)} placeholder="Enter your street, suburb, or complex" className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-soft/70" />
               </div>
               <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-loop px-7 text-sm font-bold text-on-yellow-button shadow-[0_8px_18px_-10px_rgba(7,34,72,0.45)] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_rgba(7,34,72,0.45)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-loop active:translate-y-0">
                 Check coverage <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
-            <button type="button" onClick={useMyLocation} disabled={locating} aria-busy={locating} className="mx-auto mt-2 flex min-h-10 w-full max-w-3xl items-center gap-2 px-5 text-left text-sm font-semibold text-paper/80 transition-colors hover:text-loop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper disabled:opacity-70">
-              {locating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LocateFixed className="h-4 w-4 text-loop" aria-hidden="true" />}
-              <span>Use my location</span>
-            </button>
+            {showLocationAction && (
+              <button type="button" onClick={useMyLocation} disabled={locating} aria-busy={locating} className="mx-auto mt-2 flex min-h-10 w-full max-w-3xl items-center gap-2 px-5 text-left text-sm font-semibold text-paper/80 transition-colors hover:text-loop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper disabled:opacity-70">
+                {locating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LocateFixed className="h-4 w-4 text-loop" aria-hidden="true" />}
+                <span>Use my location</span>
+              </button>
+            )}
             {suggestions.length > 0 && status !== "result" && <ul className="mx-auto -mt-2 max-w-3xl overflow-hidden rounded-2xl border border-line bg-paper text-left text-sm text-ink shadow-lift">{suggestions.map((item) => <li key={item.id} className="border-b border-line last:border-0"><button type="button" onClick={() => checkValue(item.label)} className="flex min-h-12 w-full items-center gap-3 px-5 text-left transition-colors hover:bg-fog focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-signal"><MapPin className="h-4 w-4 shrink-0 text-signal" aria-hidden="true" />{item.label}</button></li>)}</ul>}
             {result && <motion.div key={result.label} role="status" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-5 flex max-w-3xl flex-col gap-3 rounded-2xl border border-paper/20 bg-paper/10 p-4 text-left sm:flex-row sm:items-center sm:justify-between sm:px-5"><div><p className="flex items-center gap-2 text-sm font-bold text-paper"><span className="h-2.5 w-2.5 rounded-full bg-loop" />Local record: {statusMeta(result.status).label} · {result.label}</p><p className="mt-1 text-sm leading-relaxed text-paper/85">This is an indicative match from our current locality list. We’ll confirm availability at your exact address.</p></div><a href="#coverage-register" onClick={() => setRegisterAddress(result.label)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-loop px-4 text-sm font-bold text-on-yellow-button focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-loop">Register interest <ArrowRight className="h-4 w-4" aria-hidden="true" /></a></motion.div>}
             {feedback && <motion.p key={feedback} role="status" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-5 max-w-2xl text-sm text-paper/90">{feedback} <a href="#coverage-register" onClick={() => setRegisterAddress(address.trim())} className="font-bold text-loop underline underline-offset-4">Register your interest</a></motion.p>}
