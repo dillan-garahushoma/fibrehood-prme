@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, MapPin, MessageCircle, Search } from "lucide-react";
+import { ArrowRight, LocateFixed, Loader2, MapPin, MessageCircle, Search } from "lucide-react";
 import CoverageMap from "./CoverageMap";
 import { CoverageInterestForm } from "./CoverageInterestForm";
-import { getTowns, resolveCoverage, searchAddresses } from "@/lib/coverageService";
+import { getTowns, resolveCoverage, searchAddresses, getCurrentPosition, reverseGeocode } from "@/lib/coverageService";
 import { statusMeta } from "@/data/coverageStatus";
 
 const ROLLOUTS = ["Southview Park", "Mabvuku–Tafara", "Harare Avenues"];
@@ -38,6 +38,7 @@ export default function CoverageExperience() {
   const [selectedTown, setSelectedTown] = useState("harare");
   const [layerVisibility, setLayerVisibility] = useState({ rollout: true, network: true });
   const [shareOpened, setShareOpened] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   const suggestions = address.trim().length >= 2 ? searchAddresses(address) : [];
 
@@ -72,6 +73,23 @@ export default function CoverageExperience() {
       return;
     }
     checkValue(value);
+  };
+
+  const useMyLocation = () => {
+    setFeedback("");
+    setResult(null);
+    setMarker(null);
+    setLocating(true);
+    getCurrentPosition()
+      .then((pos) => {
+        const label = reverseGeocode(pos.lat, pos.lng);
+        setAddress(label);
+        checkValue(label);
+      })
+      .catch((err) => {
+        setFeedback(err.message || "We couldn't determine your location. Enter your address instead.");
+      })
+      .finally(() => setLocating(false));
   };
 
   useEffect(() => {
@@ -124,6 +142,10 @@ export default function CoverageExperience() {
                 Check coverage <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
+            <button type="button" onClick={useMyLocation} disabled={locating} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-semibold text-ink transition-colors hover:bg-fog disabled:opacity-70 mt-4 sm:mt-0 sm:ml-3">
+              {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4 text-loop" />}
+              Use my location
+            </button>
             {suggestions.length > 0 && status !== "result" && <ul className="mx-auto -mt-2 max-w-3xl overflow-hidden rounded-2xl border border-line bg-paper text-left text-sm text-ink shadow-lift">{suggestions.map((item) => <li key={item.id} className="border-b border-line last:border-0"><button type="button" onClick={() => checkValue(item.label)} className="flex min-h-12 w-full items-center gap-3 px-5 text-left transition-colors hover:bg-fog focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-signal"><MapPin className="h-4 w-4 shrink-0 text-signal" aria-hidden="true" />{item.label}</button></li>)}</ul>}
             {result && <motion.div key={result.label} role="status" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-5 flex max-w-3xl flex-col gap-3 rounded-2xl border border-paper/20 bg-paper/10 p-4 text-left sm:flex-row sm:items-center sm:justify-between sm:px-5"><div><p className="flex items-center gap-2 text-sm font-bold text-paper"><span className="h-2.5 w-2.5 rounded-full bg-loop" />Local record: {statusMeta(result.status).label} · {result.label}</p><p className="mt-1 text-sm leading-relaxed text-paper/85">This is an indicative match from our current locality list. We’ll confirm availability at your exact address.</p></div><a href="#coverage-register" onClick={() => setRegisterAddress(result.label)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-loop px-4 text-sm font-bold text-on-yellow-button focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-loop">Register interest <ArrowRight className="h-4 w-4" aria-hidden="true" /></a></motion.div>}
             {feedback && <motion.p key={feedback} role="status" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-5 max-w-2xl text-sm text-paper/90">{feedback} <a href="#coverage-register" onClick={() => setRegisterAddress(address.trim())} className="font-bold text-loop underline underline-offset-4">Register your interest</a></motion.p>}
