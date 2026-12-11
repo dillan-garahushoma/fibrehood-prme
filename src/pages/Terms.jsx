@@ -13,8 +13,8 @@ export default function Terms() {
         <p>This website is provided by {SITE.legal.entity} to help you check coverage, discover plans, and request a connection. You agree to use it lawfully and not to misuse any forms or contact channels.</p>
       </LegalSection>
 
-      <LegalSection title="Indicative information">
-        <p>Plan pricing, specifications, and coverage results shown on this site are indicative development content where not yet replaced with verified service data. Nothing here constitutes a binding offer or a guarantee of service availability. Confirmed terms are provided when you request and proceed with a connection.</p>
+      <LegalSection title="Plan information and availability">
+        <p>Plan pricing, specifications, and service availability are confirmed with Fibrehood before a connection is arranged. Availability depends on fibre infrastructure at your premises.</p>
       </LegalSection>
 
       <LegalSection title="Requests and enquiries">

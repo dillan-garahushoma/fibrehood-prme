@@ -19,6 +19,7 @@ export function SplitHero({
   title,
   subtitle,
   image,
+  imagePlaceholderLabel,
   alt,
   children,
   bottomContent,
@@ -41,16 +42,22 @@ export function SplitHero({
         }`}
         aria-hidden="true"
       >
-        <Image
-          src={image}
-          alt={alt}
-          fittingType="fill"
-          className={`block h-full w-full ${
-            fullBleed
-              ? imageClassName || "object-cover object-[65%_center]"
-              : imageClassName || "object-cover object-center"
-          } max-lg:scale-[1.03] max-lg:blur-[2px]`}
-        />
+        {imagePlaceholderLabel ? (
+          <div className="absolute inset-y-0 right-0 flex w-full items-end bg-signal-deep px-6 pb-8 pt-24 sm:px-10 lg:w-1/2 lg:items-center lg:pb-0">
+            <p className="mb-0 text-xs font-semibold uppercase tracking-[0.16em] text-loop lg:ml-8">Photo needed · {imagePlaceholderLabel}</p>
+          </div>
+        ) : (
+          <Image
+            src={image}
+            alt={alt}
+            fittingType="fill"
+            className={`block h-full w-full ${
+              fullBleed
+                ? imageClassName || "object-cover object-[65%_center]"
+                : imageClassName || "object-cover object-center"
+            } max-lg:scale-[1.03] max-lg:blur-[2px]`}
+          />
+        )}
 
         {fullBleed ? (
           <>

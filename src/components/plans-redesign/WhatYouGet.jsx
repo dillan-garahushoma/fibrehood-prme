@@ -6,7 +6,7 @@ export default function WhatYouGet() {
     <section className="fh-section" aria-labelledby="get-title">
       <div className="fh-container">
         <h2 id="get-title" className="fh-h2">
-          Free installation, one once-off activation fee.
+          Free installation, one-time activation fee.
         </h2>
         <p className="fh-lede">Here is what comes with your connection.</p>
 
@@ -25,9 +25,9 @@ export default function WhatYouGet() {
               <Zap size={22} aria-hidden="true" />
             </span>
             <p className="fh-tile__figure">US${ACTIVATION.home}</p>
-            <h3 className="fh-tile__label">Once-off activation</h3>
+            <h3 className="fh-tile__label">One-time activation</h3>
             <p className="fh-tile__text">
-              US${ACTIVATION.home} for homes, US${ACTIVATION.sme} for SMEs. Enterprise on request ({ACTIVATION.enterprise}).
+              US${ACTIVATION.home} for homes, US${ACTIVATION.businessFrom}–US${ACTIVATION.businessTo} for businesses. Enterprise pricing is on application.
             </p>
           </article>
 

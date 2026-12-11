@@ -494,4 +494,4 @@ export function searchArticles(query) {
     (a.categoryId && a.categoryId.toLowerCase().includes(q)) ||
     (a.steps && a.steps.some((s) => s.toLowerCase().includes(q)))
   );
-}
+}

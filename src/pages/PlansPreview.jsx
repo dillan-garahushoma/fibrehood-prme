@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, ExternalLink, Eye, Layers } from 'lucide-react';
+import { ExternalLink, Eye } from 'lucide-react';
 
 import '../components/plans-redesign/styles/tokens.css';
 import '../components/plans-redesign/styles/components.css';

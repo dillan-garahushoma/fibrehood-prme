@@ -3,7 +3,6 @@ import {
   ArrowLeftRight,
   Ban,
   Building2,
-  Gauge,
   Headphones,
   Home,
   Infinity as InfinityIcon,
@@ -35,9 +34,8 @@ const AUDIENCES = {
     perks: [
       [ArrowLeftRight, 'Symmetric speeds'],
       [Headphones, 'Business-grade support'],
-      [Zap, `Activation from US$${ACTIVATION.sme}`],
+      [Zap, `Business activation US$${ACTIVATION.businessFrom}–US$${ACTIVATION.businessTo}`],
       [Ban, 'No lock-in'],
-      [Gauge, 'Priority at busy times'],
     ],
   },
 };

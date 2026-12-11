@@ -1,31 +1,37 @@
 # Fibrehood
 
-> High-speed fibre-to-the-home (FTTH) and business fibre optic internet service provider in Zimbabwe. Dedicated to bridging the digital divide by connecting neighbourhoods street by street.
+> Potential Lives Everywhere. Fibrehood offers home and business fibre services in Zimbabwe. Availability is confirmed at each address.
 
-## Overview
-Fibrehood builds and operates high-capacity, low-latency fibre optic broadband networks across Zimbabwe. We serve residential households, small-to-medium businesses (SME), developers, property managers, and resident associations.
+## Contact
 
 - **Website**: https://fibrehood.co.zw
-- **Region**: Zimbabwe (Harare, Bulawayo, Mutare, Gweru, Chitungwiza, Victoria Falls, Norton, and expanding nationally)
-- **Support & WhatsApp**: +263 784 416 605
-- **Email**: support@fibrehood.co.zw
+- **Customer support / WhatsApp**: +263 784 416 605
+- **Sales**: +263 780 711 337
+- **Support email**: support@fibrehood.co.zw
+- **Sales email**: sales@fibrehood.co.zw
 
-## Products & Plans
-- **Home Unlimited Fibre**: High-speed uncapped, unthrottled fibre connection designed for streaming, gaming, work-from-home, and family use. Symmetrical download/upload speeds.
-- **SME & Business Fibre**: Priority business bandwidth with enhanced service-level agreements (SLA) and dedicated support for commercial premises.
-- **Estate & Community Rollout**: Turnkey community infrastructure partnerships with Residents Associations, body corporates, and developers to bring fibre to gated communities, housing estates, and apartment blocks.
+## Plans
 
-## Key Pages & Resources
-- [Check Coverage](https://fibrehood.co.zw/coverage): Interactive coverage checker and national rollout explorer for Zimbabwean towns and cities.
-- [Fibre Plans](https://fibrehood.co.zw/plans): Pricing and specifications for residential and commercial fibre tiers.
-- [Fibre Installation & Partnerships](https://fibrehood.co.zw/fibre-installation): 4-step deployment process (Understand, Design, Build, Connect & Support) for property managers and developers.
-- [About Fibrehood](https://fibrehood.co.zw/about): Our mission, infrastructure engineering, and community focus.
-- [Frequently Asked Questions](https://fibrehood.co.zw/faq): Answers regarding installation timelines, Wi-Fi router setup, latency, and billing.
-- [Contact](https://fibrehood.co.zw/contact): Direct contact form and WhatsApp escalation.
+### Home fibre
 
-## Coverage Footprint
-Live and expanding fibre footprint includes:
-- **Harare**: Borrowdale, Avondale, Tafara, Southview, Mount Pleasant, Eastlea, Belvedere, Highlands, Greendale.
-- **Bulawayo**: Suburbs, Hillside, Kumalo, Woodlands, Burnside, City Centre.
-- **Mutare**: City Centre, Murambi, Morningside.
-- **Other Cities**: Gweru, Chitungwiza, Victoria Falls, Norton, Masvingo, Kwekwe.
+- Starter: US$40/month, up to 5 Mbps
+- Smart: US$50/month, up to 15 Mbps
+- Pro: US$65/month, up to 30 Mbps
+- Ultra: US$85/month, up to 100 Mbps
+- Home plans include unlimited data, free installation, a router and month-to-month service. One-time activation is from US$65.
+
+### Business fibre
+
+- Micro: US$75/month, up to 25 Mbps symmetric, US$100 activation
+- Small: US$125/month, up to 40 Mbps symmetric, US$150 activation
+- Medium: US$190/month, up to 50 Mbps symmetric, US$250 activation
+
+## Pages
+
+- [Service Plans](https://fibrehood.co.zw/plans)
+- [Check Coverage](https://fibrehood.co.zw/coverage): availability is confirmed at the customer's address.
+- [About Fibrehood](https://fibrehood.co.zw/about)
+- [Partner With Us](https://fibrehood.co.zw/partners): for residents' associations, developers, property managers and body corporates.
+- [Support](https://fibrehood.co.zw/faq)
+- [Contact](https://fibrehood.co.zw/contact)
+- [Sign Up](https://fibrehood.co.zw/signup)

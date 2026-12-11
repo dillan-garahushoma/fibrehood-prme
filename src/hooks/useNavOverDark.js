@@ -56,7 +56,9 @@ export function useNavOverDark(pathname) {
     };
   }, [pathname]);
 
-  return overDark;
+  // The partner hero photo is bright beneath the fixed navigation on its right side.
+  // Keep the readable light navigation surface on this route instead of white links over the image.
+  return pathname === "/partners" ? false : overDark;
 }
 
 export default useNavOverDark;

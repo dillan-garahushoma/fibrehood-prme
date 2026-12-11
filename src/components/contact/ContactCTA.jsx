@@ -23,7 +23,7 @@ export default function ContactCTA() {
               to="/plans"
               className="inline-flex items-center gap-2 text-sm font-semibold text-paper underline decoration-loop/60 underline-offset-8 transition-colors hover:text-loop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-loop"
             >
-              Explore fibre plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Explore Service Plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </Reveal>

@@ -1,5 +1,4 @@
-import { useReducedMotion } from "framer-motion";
-import { GOLD, useInView, useCountUp } from "./aboutHooks";
+import { GOLD } from "./aboutHooks";
 
 export const IMPACT_STATS = [
   { id: "home-passes", value: 5000, suffix: "+", label: "homes reached" },
@@ -8,14 +7,11 @@ export const IMPACT_STATS = [
 ];
 
 function ImpactStat({ stat }) {
-  const [ref, inView] = useInView(0.2);
-  const reduced = useReducedMotion();
-  const count = useCountUp(stat.value, inView && !reduced);
   return (
-    <div ref={ref} className="py-5 sm:py-0">
+    <div className="py-5 sm:py-0">
       <p className="font-heading whitespace-nowrap text-5xl font-bold tabular-nums tracking-[-0.035em] text-white sm:text-6xl lg:text-7xl"
         aria-label={stat.value.toLocaleString() + stat.suffix + " " + stat.label}>
-        {(reduced ? stat.value : count).toLocaleString()}{stat.suffix}
+        {stat.value.toLocaleString()}{stat.suffix}
       </p>
       <p className="mt-3 max-w-[20ch] text-sm font-medium leading-snug text-paper/90 sm:text-base">{stat.label}</p>
     </div>

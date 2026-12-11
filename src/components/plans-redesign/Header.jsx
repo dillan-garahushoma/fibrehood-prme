@@ -3,8 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { Menu, User, X } from 'lucide-react';
 
 const LINKS = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/plans', label: 'Fibre plans' },
+  { to: '/plans', label: 'Service Plans' },
   { to: '/coverage', label: 'Coverage' },
   { to: '/about', label: 'About' },
   { to: '/faq', label: 'Support' },

@@ -1,148 +1,71 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  CircleCheck,
-  ShieldCheck,
-  Home,
-  Building2,
-  HelpCircle,
-  MessageSquare,
-  Phone,
-  Mail,
-  AlertCircle
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, AlertCircle } from "lucide-react";
+import { PLANS } from "@/data/plans";
 import { makeReference, submitLead } from "@/lib/leads";
 
-const INITIAL_FORM = {
-  firstName: "",
-  lastName: "",
-  phone: "",
-  email: "",
-  suburb: "",
-  message: "",
-  consent: false
-};
-
-const INTEREST_OPTIONS = [
-  {
-    id: "home",
-    title: "Home Fibre",
-    description: "Fast, reliable fibre for families & streaming",
-    Icon: Home
-  },
-  {
-    id: "sme",
-    title: "SME Fibre",
-    description: "High-speed connectivity for businesses & offices",
-    Icon: Building2
-  },
-  {
-    id: "unsure",
-    title: "Not sure yet",
-    description: "Help me pick the best option for my needs",
-    Icon: HelpCircle
-  }
-];
-
-const CONTACT_METHODS = [
-  { id: "whatsapp", label: "WhatsApp", Icon: MessageSquare },
-  { id: "phone", label: "Phone call", Icon: Phone },
-  { id: "email", label: "Email", Icon: Mail }
-];
-
-const INPUT_CLASS =
-  "mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-white/90 px-4 py-2.5 text-sm text-ink shadow-sm outline-none transition placeholder:text-ink-soft/45 hover:border-ink-soft/40 focus:border-signal focus:ring-4 focus:ring-signal/10";
+const SIGNUP_PLANS = PLANS.filter((plan) => plan.segment === "home" || plan.segment === "business");
+const STEPS = ["Your plan", "Your details", "Your address", "Best way to reach you"];
+const INPUT = "mt-2 min-h-12 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-soft/70 hover:border-signal/45 focus:border-signal focus:ring-2 focus:ring-signal/15 aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:ring-red-600/15";
+const EMPTY = { firstName: "", lastName: "", phone: "", email: "", suburb: "", street: "", consent: false };
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Signup() {
-  const [searchParams] = useSearchParams();
-  const initialPlanParam = searchParams.get("plan");
-
-  const [interest, setInterest] = useState(() => {
-    if (initialPlanParam?.includes("sme")) return "sme";
-    return "home";
-  });
-
-  const [preferredContact, setPreferredContact] = useState("whatsapp");
-  const [form, setForm] = useState(INITIAL_FORM);
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [requestError, setRequestError] = useState("");
+  const [params] = useSearchParams();
+  const queryPlan = params.get("plan");
+  const [step, setStep] = useState(0);
+  const [selectedPlanId, setSelectedPlanId] = useState(() => SIGNUP_PLANS.some((plan) => plan.id === queryPlan) ? queryPlan : "not-sure-yet");
+  const [preferredContact, setPreferredContact] = useState("WhatsApp");
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
-  const [submitAttempt, setSubmitAttempt] = useState(0);
-  const errorSummaryRef = useRef(null);
+  const selectedPlan = useMemo(() => SIGNUP_PLANS.find((plan) => plan.id === selectedPlanId), [selectedPlanId]);
 
   useEffect(() => {
-    if (initialPlanParam?.includes("sme")) {
-      setInterest("sme");
-    }
-  }, [initialPlanParam]);
+    if (SIGNUP_PLANS.some((plan) => plan.id === queryPlan)) setSelectedPlanId(queryPlan);
+  }, [queryPlan]);
 
-  const updateField = (field, value) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-    setFieldErrors((prev) => {
-      if (!prev[field]) return prev;
-      const next = { ...prev };
-      delete next[field];
-      return next;
-    });
-    setRequestError("");
-  };
+  function update(field, value) {
+    setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => { const next = { ...current }; delete next[field]; return next; });
+    setError("");
+  }
 
-  const validate = () => {
-    const errors = {};
-    if (!form.firstName.trim()) errors.firstName = "Please enter your first name.";
-    if (!form.lastName.trim()) errors.lastName = "Please enter your surname.";
-    if (!form.phone.trim()) {
-      errors.phone = "A mobile or WhatsApp number is required.";
-    } else if (form.phone.trim().replace(/\D/g, "").length < 7) {
-      errors.phone = "Please enter a valid phone number.";
+  function validateStep(currentStep = step) {
+    const next = {};
+    if (currentStep === 1) {
+      if (!form.firstName.trim()) next.firstName = "Enter your first name.";
+      if (!form.lastName.trim()) next.lastName = "Enter your last name.";
+      if (form.phone.replace(/\D/g, "").length < 7) next.phone = "Enter a valid mobile or WhatsApp number.";
+      if (form.email.trim() && !EMAIL.test(form.email.trim())) next.email = "Enter a valid email address.";
     }
-    if (!form.email.trim()) {
-      errors.email = "Please enter your email address.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      errors.email = "Please enter a valid email address.";
+    if (currentStep === 2) {
+      if (!form.suburb.trim()) next.suburb = "Enter your suburb or area.";
+      if (!form.street.trim()) next.street = "Enter your street address or building.";
     }
-    if (!form.suburb.trim()) {
-      errors.suburb = "Please specify your suburb or area.";
-    }
-    if (!form.consent) {
-      errors.consent = "Please agree to being contacted regarding your enquiry.";
-    }
-    return errors;
-  };
+    if (currentStep === 3 && !form.consent) next.consent = "Please agree to being contacted about your sign-up.";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setRequestError("");
+  function moveNext() {
+    if (validateStep()) setStep((current) => Math.min(current + 1, STEPS.length - 1));
+  }
 
-    const errors = validate();
-    setFieldErrors(errors);
-
-    if (Object.keys(errors).length > 0) {
-      setSubmitAttempt((a) => a + 1);
-      errorSummaryRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
+  async function submit(event) {
+    event.preventDefault();
+    for (let index = 1; index < STEPS.length; index += 1) {
+      if (!validateStep(index)) {
+        setStep(index);
+        return;
+      }
     }
 
     setBusy(true);
+    setError("");
     const reference = makeReference();
-
-    // Behind-the-scenes lead metadata
-    const metadata = {
-      source: searchParams.get("source") || "homepage signup",
-      page: "/signup",
-      timestamp: new Date().toISOString(),
-      referrer: document.referrer || "direct",
-      utm_source: searchParams.get("utm_source") || null,
-      utm_medium: searchParams.get("utm_medium") || null,
-      utm_campaign: searchParams.get("utm_campaign") || null,
-      selected_interest: interest
-    };
-
-    const selectedOption = INTEREST_OPTIONS.find((o) => o.id === interest);
-
     try {
       await submitLead({
         name: `${form.firstName.trim()} ${form.lastName.trim()}`,
@@ -150,463 +73,174 @@ export default function Signup() {
         last_name: form.lastName.trim(),
         phone: form.phone.trim(),
         email: form.email.trim(),
-        address: form.suburb.trim(),
-        segment: interest === "sme" ? "business" : interest === "home" ? "home" : "unsure",
+        address: `${form.street.trim()}, ${form.suburb.trim()}`,
+        segment: selectedPlan?.segment || "unsure",
         intent: "register_interest",
-        reference,
         source: "signup",
-        message: [
-          `Interest: ${selectedOption?.title || interest}`,
-          `Preferred Contact: ${preferredContact}`,
-          form.message.trim() ? `User Note: ${form.message.trim()}` : null,
-          `Source: ${metadata.source}`,
-          `Referrer: ${metadata.referrer}`,
-          `Timestamp: ${metadata.timestamp}`
-        ]
-          .filter(Boolean)
-          .join(" | "),
-        utm: [
-          metadata.utm_source && `source=${metadata.utm_source}`,
-          metadata.utm_medium && `medium=${metadata.utm_medium}`,
-          metadata.utm_campaign && `campaign=${metadata.utm_campaign}`
-        ]
-          .filter(Boolean)
-          .join("&") || undefined,
-        consent: true
-      });
-
-      setResult({
         reference,
-        firstName: form.firstName.trim(),
-        interestTitle: selectedOption?.title || "Fibre",
-        preferredContact: CONTACT_METHODS.find((m) => m.id === preferredContact)?.label || preferredContact
+        consent: form.consent,
+        selected_plan: selectedPlan?.id || null,
+        message: [`Plan: ${selectedPlan?.name || "Not sure yet"}`, `Preferred contact: ${preferredContact}`, `Address: ${form.street.trim()}, ${form.suburb.trim()}`].join(" | "),
+        utm: [params.get("utm_source") && `source=${params.get("utm_source")}`, params.get("utm_medium") && `medium=${params.get("utm_medium")}`, params.get("utm_campaign") && `campaign=${params.get("utm_campaign")}`].filter(Boolean).join("&") || undefined,
       });
+      setResult({ reference, firstName: form.firstName.trim() });
     } catch (err) {
-      setRequestError(err?.message || "We couldn't submit your request. Please try again.");
+      setError(err?.message || "We couldn’t send your sign-up. Please try again.");
     } finally {
       setBusy(false);
     }
-  };
+  }
 
   return (
-    <section className="relative isolate min-h-[calc(100svh-3rem)] overflow-hidden bg-[#0A1628] pb-16 pt-12 sm:pt-14 lg:pb-24">
-      {/* ── Layer 1: Base background image (clear and vibrant around the outer edges) ── */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <img
-          src="/images/signup-hero.png"
-          alt=""
-          className="h-full w-full scale-[1.02] object-cover object-center"
-        />
-      </div>
-
-      {/* ── Layer 2: Selective soft blur (12px) behind the central content, fading to clear at outer edges ── */}
-      <div
-        className="pointer-events-none absolute inset-0 z-[1]"
-        aria-hidden="true"
-        style={{
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          maskImage:
-            "radial-gradient(ellipse 75% 70% at 50% 50%, black 25%, rgba(0,0,0,0.5) 60%, transparent 92%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 75% 70% at 50% 50%, black 25%, rgba(0,0,0,0.5) 60%, transparent 92%)"
-        }}
-      />
-
-      {/* ── Layer 3: Translucent navy/blue tint at ~15–25% for depth and brand cohesion ── */}
-      <div
-        className="pointer-events-none absolute inset-0 z-[2]"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(ellipse 85% 85% at 50% 50%, rgba(7,34,72,0.18) 0%, rgba(11,27,51,0.25) 100%)"
-        }}
-      />
-
-      {/* ── Layer 4: Very subtle white gradient behind the text & form for crisp contrast ── */}
-      <div
-        className="pointer-events-none absolute inset-0 z-[3]"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(ellipse 75% 65% at 50% 48%, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0) 80%)"
-        }}
-      />
-
-      <div className="container-lattice relative z-10">
-        {/* Brand logo — no navy background box */}
-        <div className="mx-auto mb-8 flex max-w-6xl justify-center lg:mb-10">
-          <Link
-            to="/"
-            aria-label="Fibrehood home"
-            className="inline-block transition-transform duration-200 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          >
-            <img
-              src="/white1.png"
-              alt="Fibrehood"
-              className="h-40 w-auto object-contain drop-shadow-md sm:h-48"
-            />
-          </Link>
+    <>
+      <section className="bg-loop px-5 pb-10 pt-20 sm:pb-12 sm:pt-24">
+        <div className="container-lattice text-center">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-signal">Sign up</p>
+          <h1 className="mx-auto mt-3 max-w-3xl font-heading text-4xl font-bold leading-tight tracking-tight text-signal sm:text-5xl lg:text-6xl">Let’s get you connected</h1>
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm font-semibold text-signal sm:text-base">
+            {["Free installation", "Month-to-month", "No payment needed now"].map((item) => (
+              <li key={item} className="inline-flex items-center gap-2">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-signal text-loop"><Check className="h-3.5 w-3.5" aria-hidden="true" /></span>{item}
+              </li>
+            ))}
+          </ul>
         </div>
+      </section>
 
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:gap-14">
-          {/* Left Column: Headline and Key Benefits — High Readability White/Yellow */}
-          <div className="lg:sticky lg:top-28">
-            <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-loop drop-shadow-sm">
-              GET STARTED
-            </span>
-            <h1 className="mt-3 max-w-xl font-heading text-[2.125rem] font-extrabold leading-[1.04] tracking-tight text-white drop-shadow-md sm:text-[2.8rem] lg:text-[3.4rem]">
-              A better <span className="text-loop">connection</span> starts here.
-            </h1>
-            <p className="mt-5 max-w-lg text-base font-medium leading-relaxed text-white/90 drop-shadow-sm sm:text-lg">
-              Tell us a little about yourself and what you're looking for. A Fibrehood team member will be in touch to help with the next step.
-            </p>
-
-            <ul className="mt-8 space-y-4">
-              {[
-                "Straightforward month-to-month plans",
-                "A team member to guide your connection",
-                "No payment details needed to get started"
-              ].map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-3 text-sm font-semibold leading-relaxed text-white drop-shadow-sm sm:text-base"
-                >
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-loop text-signal shadow-sm">
-                    <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-9 hidden max-w-sm items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-4 text-sm font-medium text-white/90 shadow-sm backdrop-blur-md sm:flex">
-              <ShieldCheck className="h-5 w-5 shrink-0 text-loop" aria-hidden="true" />
-              <p>Your details are only used to follow up on your Fibrehood enquiry.</p>
+      <section className="bg-fog py-8 sm:py-12">
+        <div className="container-lattice">
+          {result ? (
+            <div className="mx-auto max-w-2xl rounded-2xl border border-line bg-white p-8 text-center shadow-[0_20px_48px_-34px_rgba(7,34,72,0.45)] sm:p-12" role="status">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-signal" aria-hidden="true" />
+              <h2 className="mt-5 font-heading text-3xl font-bold text-signal">You’re on your way, {result.firstName}.</h2>
+              <p className="mt-3 text-ink-soft">We’ll confirm coverage and arrange your free installation.</p>
+              <p className="mt-6 text-sm text-ink-soft">Reference: <strong className="text-signal">{result.reference}</strong></p>
+              <Link to="/" className="mt-7 inline-flex min-h-11 items-center rounded-full bg-signal px-5 text-sm font-semibold text-paper">Return home</Link>
             </div>
-          </div>
-
-          {/* Right Column: Form Container Card */}
-          <div className="rounded-[1.75rem] border border-white/90 bg-white/85 p-6 shadow-[0_24px_80px_-25px_rgba(7,34,72,0.35)] backdrop-blur-xl sm:p-8 lg:p-9">
-            {result ? (
-              <div className="py-8 text-center sm:py-12">
-                <span className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm">
-                  <CircleCheck className="h-8 w-8" aria-hidden="true" />
-                </span>
-                <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">
-                  Request received
-                </p>
-                <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight text-signal sm:text-4xl">
-                  You're on your way!
-                </h2>
-                <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-ink-soft sm:text-base">
-                  Thanks, <strong className="font-semibold text-ink">{result.firstName}</strong>! We’ve received your enquiry for{" "}
-                  <strong className="font-semibold text-ink">{result.interestTitle}</strong>. A Fibrehood team member will be in touch via{" "}
-                  <strong className="font-semibold text-ink">{result.preferredContact}</strong> to help with the next step.
-                </p>
-                <div className="mx-auto mt-7 inline-flex flex-col items-center rounded-2xl border border-line bg-white px-7 py-4 shadow-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                    Your reference
-                  </span>
-                  <span className="mt-1 font-mono text-xl font-bold tracking-wider text-signal">
-                    {result.reference}
-                  </span>
-                </div>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                  <Link
-                    to="/"
-                    className="inline-flex items-center justify-center rounded-xl bg-signal px-6 py-3 text-sm font-semibold text-paper transition-all hover:bg-signal/90"
-                  >
-                    Return to Home
-                  </Link>
-                  <Link
-                    to="/plans"
-                    className="inline-flex items-center justify-center rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-ink transition-all hover:bg-fog/60"
-                  >
-                    Explore Fibre Plans
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-7">
-                {/* Form Heading */}
-                <div className="border-b border-line/70 pb-5">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-signal/70">
-                    GET STARTED
-                  </span>
-                  <h2 className="mt-1 font-heading text-2xl font-extrabold tracking-tight text-signal sm:text-3xl">
-                    Let's get to know you
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                    Tell us a little about yourself and what you're looking for. A Fibrehood team member will be in touch to help with the next step.
-                  </p>
-                </div>
-
-                {requestError && (
-                  <div
-                    ref={errorSummaryRef}
-                    tabIndex={-1}
-                    className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-800"
-                  >
-                    <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-                    <span>{requestError}</span>
-                  </div>
+          ) : (
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)] lg:items-start">
+              <aside className="order-1 rounded-2xl border border-line bg-white p-5 shadow-[0_16px_38px_-30px_rgba(7,34,72,0.4)] sm:p-7 lg:sticky lg:top-20 lg:order-2" aria-live="polite" aria-label="Selected plan summary">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-soft">Your plan</p>
+                <h2 className="mt-3 font-heading text-xl font-bold text-signal">{selectedPlan?.name || "Not sure yet"}</h2>
+                {selectedPlan ? (
+                  <>
+                    <p className="mt-2 text-sm text-ink-soft">Up to {selectedPlan.download} Mbps <span aria-hidden="true">·</span> {selectedPlan.summary}</p>
+                    <p className="mt-6 font-heading text-3xl font-bold tabular-nums text-signal">US${selectedPlan.price}<span className="text-base font-medium text-ink-soft"> / month</span></p>
+                    <dl className="mt-5 space-y-3 border-t border-line pt-4 text-sm">
+                      <SummaryRow label="One-time activation" value={selectedPlan.activation || selectedPlan.installation} />
+                      <SummaryRow label="Installation" value="Free" />
+                      <SummaryRow label="Contract" value="Month-to-month" />
+                    </dl>
+                  </>
+                ) : (
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">We’ll help you choose a plan after checking your address.</p>
                 )}
+                <Link to="/plans" className="mt-6 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-signal underline underline-offset-4">Change plan<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              </aside>
 
-                {/* 1. ABOUT YOU */}
-                <div className="space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-signal">
-                    1. About you
-                  </h3>
-                  <div className="grid gap-3.5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="signup-firstName" className="block text-xs font-semibold text-ink">
-                        First name <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        id="signup-firstName"
-                        type="text"
-                        placeholder="Enter your first name"
-                        value={form.firstName}
-                        onChange={(e) => updateField("firstName", e.target.value)}
-                        className={INPUT_CLASS}
-                        aria-invalid={!!fieldErrors.firstName}
-                      />
-                      {fieldErrors.firstName && (
-                        <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.firstName}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label htmlFor="signup-lastName" className="block text-xs font-semibold text-ink">
-                        Last name <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        id="signup-lastName"
-                        type="text"
-                        placeholder="Enter your surname"
-                        value={form.lastName}
-                        onChange={(e) => updateField("lastName", e.target.value)}
-                        className={INPUT_CLASS}
-                        aria-invalid={!!fieldErrors.lastName}
-                      />
-                      {fieldErrors.lastName && (
-                        <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.lastName}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid gap-3.5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="signup-phone" className="block text-xs font-semibold text-ink">
-                        Mobile / WhatsApp number <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        id="signup-phone"
-                        type="tel"
-                        placeholder="+263 ..."
-                        value={form.phone}
-                        onChange={(e) => updateField("phone", e.target.value)}
-                        className={INPUT_CLASS}
-                        aria-invalid={!!fieldErrors.phone}
-                      />
-                      {fieldErrors.phone && (
-                        <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.phone}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label htmlFor="signup-email" className="block text-xs font-semibold text-ink">
-                        Email address <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        id="signup-email"
-                        type="email"
-                        placeholder="you@example.com"
-                        value={form.email}
-                        onChange={(e) => updateField("email", e.target.value)}
-                        className={INPUT_CLASS}
-                        aria-invalid={!!fieldErrors.email}
-                      />
-                      {fieldErrors.email && (
-                        <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.email}</p>
-                      )}
-                    </div>
-                  </div>
+              <form onSubmit={(event) => { if (step < STEPS.length - 1) { event.preventDefault(); moveNext(); } else submit(event); }} noValidate aria-labelledby="signup-step-title" className="order-2 rounded-2xl border border-line bg-white p-5 shadow-[0_20px_48px_-34px_rgba(7,34,72,0.4)] sm:p-8 lg:order-1">
+                <div className="flex items-end justify-between gap-3">
+                  <h2 id="signup-step-title" className="font-heading text-2xl font-bold leading-tight text-signal sm:text-3xl">{STEPS[step]}</h2>
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-ink-soft">{step + 1} of {STEPS.length}</span>
                 </div>
+                <ol aria-label="Sign-up steps" className="mt-6 grid grid-cols-4 gap-2">
+                  {STEPS.map((name, index) => (
+                    <li key={name} aria-current={index === step ? "step" : undefined} className="min-w-0">
+                      <div className={`h-1.5 rounded-full ${index <= step ? "bg-signal" : "bg-line"}`} />
+                      <span className={`mt-2 block text-[10px] font-semibold leading-tight sm:text-xs ${index <= step ? "text-signal" : "text-ink-soft"}`}>{name}</span>
+                    </li>
+                  ))}
+                </ol>
+                {error && <p role="alert" className="mt-5 flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{error}</p>}
 
-                {/* 2. WHAT ARE YOU INTERESTED IN? — Selectable Cards */}
-                <div className="space-y-3 pt-1">
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-signal">
-                      2. What are you interested in?
-                    </h3>
-                    <p className="mt-0.5 text-xs text-ink-soft">
-                      Choose the connection category that best fits your needs.
-                    </p>
-                  </div>
-
-                  <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Connection interest">
-                    {INTEREST_OPTIONS.map(({ id, title, description, Icon }) => {
-                      const isSelected = interest === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          onClick={() => setInterest(id)}
-                          className={`relative flex flex-col items-start justify-between rounded-2xl border p-4 text-left transition-all ${
-                            isSelected
-                              ? "border-signal bg-signal/[0.04] ring-2 ring-signal/20 shadow-sm"
-                              : "border-line bg-white/80 hover:border-ink-soft/35 hover:bg-white"
-                          }`}
-                        >
-                          <div className="flex w-full items-center justify-between">
-                            <span
-                              className={`grid h-8 w-8 place-items-center rounded-xl transition-colors ${
-                                isSelected ? "bg-signal text-loop" : "bg-fog text-signal"
-                              }`}
-                            >
-                              <Icon className="h-4 w-4" />
-                            </span>
-                            <span
-                              className={`h-4 w-4 rounded-full border flex items-center justify-center ${
-                                isSelected ? "border-signal bg-signal" : "border-line"
-                              }`}
-                            >
-                              {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
-                            </span>
-                          </div>
-                          <div className="mt-3">
-                            <p className="font-heading text-sm font-bold text-ink">{title}</p>
-                            <p className="mt-1 text-[11px] leading-snug text-ink-soft">{description}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 3. WHERE ARE YOU BASED? */}
-                <div className="space-y-2 pt-1">
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-signal">
-                      3. Where are you based?
-                    </h3>
-                  </div>
-                  <div>
-                    <label htmlFor="signup-suburb" className="block text-xs font-semibold text-ink">
-                      Suburb / Area <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      id="signup-suburb"
-                      type="text"
-                      placeholder="e.g. Avondale"
-                      value={form.suburb}
-                      onChange={(e) => updateField("suburb", e.target.value)}
-                      className={INPUT_CLASS}
-                      aria-invalid={!!fieldErrors.suburb}
-                    />
-                    {fieldErrors.suburb && (
-                      <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.suburb}</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* 4. HOW SHOULD WE REACH YOU? — Pill Selector */}
-                <div className="space-y-2 pt-1">
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-signal">
-                      4. How should we reach you?
-                    </h3>
-                    <p className="mt-0.5 text-xs text-ink-soft">
-                      Preferred contact method
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2.5">
-                    {CONTACT_METHODS.map(({ id, label, Icon }) => {
-                      const isSelected = preferredContact === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => setPreferredContact(id)}
-                          className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all ${
-                            isSelected
-                              ? "border-signal bg-signal text-white shadow-sm"
-                              : "border-line bg-white/80 text-ink hover:border-ink-soft/40 hover:bg-white"
-                          }`}
-                        >
-                          <Icon className={`h-3.5 w-3.5 ${isSelected ? "text-loop" : "text-ink-soft"}`} />
-                          <span>{label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 5. ANYTHING WE CAN HELP WITH? (Optional) */}
-                <div className="space-y-2 pt-1">
-                  <label htmlFor="signup-message" className="block text-xs font-semibold text-ink">
-                    Anything we can help with?{" "}
-                    <span className="font-normal text-ink-soft">(Optional)</span>
-                  </label>
-                  <textarea
-                    id="signup-message"
-                    rows={3}
-                    placeholder="e.g. I'm looking for a plan for my family..."
-                    value={form.message}
-                    onChange={(e) => updateField("message", e.target.value)}
-                    className="block w-full resize-none rounded-xl border border-line bg-white/90 px-4 py-2.5 text-sm text-ink shadow-sm outline-none transition placeholder:text-ink-soft/45 hover:border-ink-soft/40 focus:border-signal focus:ring-4 focus:ring-signal/10"
-                  />
-                </div>
-
-                {/* Consent & CTA */}
-                <div className="space-y-4 pt-2">
-                  <label className="flex cursor-pointer select-none items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={form.consent}
-                      onChange={(e) => updateField("consent", e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-line text-signal focus:ring-signal"
-                    />
-                    <span className="text-xs leading-relaxed text-ink-soft">
-                      I agree that Fibrehood may contact me regarding my enquiry and understand that my information will be handled according to the{" "}
-                      <Link to="/privacy" className="font-medium text-signal underline hover:text-signal/80">
-                        Privacy Policy
-                      </Link>
-                      . <span className="text-red-600">*</span>
-                    </span>
-                  </label>
-                  {fieldErrors.consent && (
-                    <p className="text-xs font-medium text-red-600">{fieldErrors.consent}</p>
+                <div className="mt-7 min-h-44">
+                  {step === 0 && (
+                    <Field id="plan" label="Choose a plan">
+                      <select id="plan" value={selectedPlanId} onChange={(event) => setSelectedPlanId(event.target.value)} className={INPUT}>
+                        <option value="not-sure-yet">Not sure yet</option>
+                        {SIGNUP_PLANS.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} — US${plan.price}/month</option>)}
+                      </select>
+                    </Field>
                   )}
 
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-loop py-3.5 text-sm font-bold text-signal shadow-md transition-all hover:bg-loop/90 hover:shadow-loop focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-loop disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {busy ? (
-                      "Sending..."
-                    ) : (
-                      <>
-                        <span>Get started</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </>
-                    )}
-                  </button>
+                  {step === 1 && (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field id="firstName" label="First name" error={errors.firstName}>
+                        <input id="firstName" autoComplete="given-name" value={form.firstName} onChange={(event) => update("firstName", event.target.value)} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? "firstName-error" : undefined} className={INPUT} />
+                        {errors.firstName && <Error id="firstName-error">{errors.firstName}</Error>}
+                      </Field>
+                      <Field id="lastName" label="Last name" error={errors.lastName}>
+                        <input id="lastName" autoComplete="family-name" value={form.lastName} onChange={(event) => update("lastName", event.target.value)} aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? "lastName-error" : undefined} className={INPUT} />
+                        {errors.lastName && <Error id="lastName-error">{errors.lastName}</Error>}
+                      </Field>
+                      <Field id="phone" label="Mobile / WhatsApp" error={errors.phone}>
+                        <input id="phone" type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} className={INPUT} />
+                        {errors.phone && <Error id="phone-error">{errors.phone}</Error>}
+                      </Field>
+                      <Field id="email" label="Email address (optional)" error={errors.email}>
+                        <input id="email" type="email" autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} className={INPUT} />
+                        {errors.email && <Error id="email-error">{errors.email}</Error>}
+                      </Field>
+                    </div>
+                  )}
 
-                  <p className="text-center text-xs font-medium text-ink-soft">
-                    No payment required. We'll be in touch to help you with the next step.
-                  </p>
+                  {step === 2 && (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field id="suburb" label="Suburb / area" error={errors.suburb}>
+                        <input id="suburb" autoComplete="address-level2" value={form.suburb} onChange={(event) => update("suburb", event.target.value)} aria-invalid={Boolean(errors.suburb)} aria-describedby={errors.suburb ? "suburb-error" : undefined} className={INPUT} />
+                        {errors.suburb && <Error id="suburb-error">{errors.suburb}</Error>}
+                      </Field>
+                      <Field id="street" label="Street address or building" error={errors.street}>
+                        <input id="street" autoComplete="street-address" value={form.street} onChange={(event) => update("street", event.target.value)} aria-invalid={Boolean(errors.street)} aria-describedby={errors.street ? "street-error" : undefined} className={INPUT} />
+                        {errors.street && <Error id="street-error">{errors.street}</Error>}
+                      </Field>
+                    </div>
+                  )}
+
+                  {step === 3 && (
+                    <div>
+                      <fieldset>
+                        <legend className="text-sm font-medium text-ink">Choose how we should reach you</legend>
+                        <div className="mt-3 flex flex-wrap gap-3">
+                          {["WhatsApp", "Call", "Email"].map((method) => (
+                            <button key={method} type="button" aria-pressed={preferredContact === method} onClick={() => setPreferredContact(method)} className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal ${preferredContact === method ? "border-signal bg-signal text-paper" : "border-line bg-white text-signal hover:bg-fog"}`}>{method}</button>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <label htmlFor="consent" className="mt-7 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink-soft">
+                        <input id="consent" type="checkbox" checked={form.consent} onChange={(event) => update("consent", event.target.checked)} aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? "consent-error" : undefined} className="mt-1 h-4 w-4 shrink-0 rounded border-line accent-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal" />
+                        <span>I agree that Fibrehood may contact me about my sign-up. See the <Link to="/privacy" className="font-medium text-signal underline underline-offset-2">Privacy Policy</Link>.{errors.consent && <Error id="consent-error">{errors.consent}</Error>}</span>
+                      </label>
+                    </div>
+                  )}
                 </div>
+
+                <div className="mt-7 flex items-center justify-between gap-3 border-t border-line pt-5">
+                  {step > 0 ? <button type="button" onClick={() => { setErrors({}); setStep((current) => current - 1); }} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-semibold text-signal transition-colors hover:bg-fog focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back</button> : <span />}
+                  {step < STEPS.length - 1 ? (
+                    <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-loop px-6 text-sm font-bold text-signal transition-colors hover:bg-loop-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">Continue<ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+                  ) : (
+                    <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-loop px-6 text-sm font-bold text-signal transition-colors hover:bg-loop-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:cursor-wait disabled:opacity-60">{busy ? "Sending…" : "Sign up"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+                  )}
+                </div>
+                {step === 3 && <p className="mt-4 text-right text-sm text-ink-soft">No payment needed now. We’ll confirm coverage and book your free installation.</p>}
               </form>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
+}
+
+function Field({ id, label, children }) {
+  return <div><label htmlFor={id} className="block text-sm font-medium text-ink">{label}</label>{children}</div>;
+}
+
+function Error({ id, children }) {
+  return <p id={id} className="mt-1.5 text-sm text-red-700">{children}</p>;
+}
+
+function SummaryRow({ label, value }) {
+  return <div className="flex justify-between gap-4"><dt className="text-ink-soft">{label}</dt><dd className="text-right font-semibold text-signal">{value}</dd></div>;
 }

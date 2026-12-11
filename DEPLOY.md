@@ -1,8 +1,7 @@
 # Fibrehood — Standalone Deployment
 
-This site is fully standalone — no Base44 dependencies. It builds to a static
-bundle hosted on **Cloudflare Pages**, with a single Pages Function for lead
-capture stored in **Cloudflare KV**.
+This site builds to a static bundle hosted on **Cloudflare Pages**, with a
+Pages Function that sends enquiry emails through **Resend**.
 
 ## Build
 
@@ -13,30 +12,37 @@ npm run build        # outputs the static site to dist/
 
 ## Lead capture
 
-Signups and contact forms `POST` to `/api/lead`, handled by
-`functions/api/lead.js` (a Cloudflare Pages Function). Each lead is stored in a
-KV namespace bound as `LEADS`.
+Signups, contact forms and partnership enquiries `POST` to `/api/lead`, handled
+by `functions/api/lead.js`. Partnership enquiries are sent to
+`sales@fibrehood.co.zw`. Other website enquiries also go there by default, or
+to `FIBREHOOD_LEADS_EMAIL` when configured.
+
+Set these variables in Cloudflare Pages → Settings → Variables and Secrets:
+
+- `RESEND_API_KEY` as a secret.
+- `FIBREHOOD_FROM_EMAIL` as a sender address on a domain verified in Resend.
+- Optionally, `FIBREHOOD_LEADS_EMAIL` for non-partnership enquiries.
+
+Enquiry delivery returns an error until the required Resend variables are
+configured. Keep the Resend secret out of the client bundle and repository.
 
 ## Run locally (with the lead API)
 
 ```bash
 npm run build
-npx wrangler pages dev dist --kv LEADS
+npx wrangler pages dev dist
 ```
 
-`wrangler pages dev` serves `dist/` and the `functions/` directory together,
-with a local KV instance — leads are stored in-memory for the session.
+`wrangler pages dev` serves `dist/` and the `functions/` directory together.
+Configure the mail variables locally to test email delivery.
 
 ## Deploy to Cloudflare Pages
 
-1. **Create a KV namespace** named `LEADS`:
-   Cloudflare dashboard → Workers & Pages → KV → Create namespace.
-2. **Put its ID in `wrangler.jsonc`** → replace
-   `REPLACE_WITH_YOUR_KV_NAMESPACE_ID`.
-3. **Deploy** (choose one):
+1. Configure the required Resend variables above in the Pages project.
+2. Deploy (choose one):
    - Git-connect the repo in Cloudflare Pages (build command `npm run build`,
-     output dir `dist`); the `functions/` directory and KV binding are picked
-     up from `wrangler.jsonc` automatically.
+     output directory `dist`); the `functions/` directory is deployed
+     automatically.
    - Or run `npx wrangler pages deploy dist`.
 
 ## Notes

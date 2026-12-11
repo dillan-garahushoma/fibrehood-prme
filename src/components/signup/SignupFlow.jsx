@@ -9,7 +9,7 @@ import { StepContact } from "./StepContact";
 import { StepReview } from "./StepReview";
 import { FlowDone } from "./FlowDone";
 import { getPlan, plansBySegment } from "@/data/plans";
-import { DEPLOYMENT_STATUS, LEAD_INTENT, RESOLUTION } from "@/data/coverageStatus";
+import { DEPLOYMENT_STATUS, LEAD_INTENT } from "@/data/coverageStatus";
 import { submitLead, coverageContext, makeReference } from "@/lib/leads";
 import { WA_INTENTS } from "@/data/site";
 import { LocationPanel } from "@/components/coverage/LocationPanel";
@@ -31,7 +31,7 @@ const EMPTY_ACCOUNT = { firstName: "", lastName: "", email: "" };
 const LABELS = { plan: "Package", install: "Installation", contact: "Contact", review: "Review" };
 const TITLES = {
   plan: "Choose your package",
-  install: "Fibre installation",
+  install: "Installation",
   contact: "Your contact details",
   review: "Review & confirm"
 };

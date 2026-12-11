@@ -1,18 +1,10 @@
 import React, { useRef } from "react";
-import {
-  ArrowRight,
-  ArrowLeftRight,
-  MessageCircle,
-  Check,
-  Home,
-  Building2,
-} from "lucide-react";
+import { ArrowRight, ArrowLeftRight, MessageCircle, Check, Home, Building2 } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { formatSpeed } from "@/data/plans";
-import { WA_INTENTS } from "@/data/site";
 import { cn } from "@/lib/utils";
 
-export function PlanCard({ plan, selected = false, onToggle, onSelectPackage, compact = false, fillOnEnter = false }) {
+export function PlanCard({ plan, selected = false, onToggle, onSelectPackage, compact = false, catalog = false, fillOnEnter = false }) {
   const isBiz = plan.segment === "business";
   const isSymmetric = plan.download === plan.upload;
   const reduce = useReducedMotion();
@@ -64,6 +56,37 @@ export function PlanCard({ plan, selected = false, onToggle, onSelectPackage, co
             <p className={cn("mt-2 text-sm leading-snug", plan.popular ? "text-paper/80" : "text-ink-soft")}>{plan.summary}</p>
           )}
         </div>
+      </article>
+    );
+  }
+
+  if (catalog) {
+    const isBiz = plan.segment === "business";
+    const displayName = isBiz ? plan.name.replace(" Business", "") : plan.name.replace(" Home Connect", "");
+    const devices = plan.summary?.split("·")[0]?.trim();
+    return (
+      <article className={cn(
+        "relative flex h-full min-h-[22rem] flex-col rounded-2xl border p-6 transition-transform duration-200 motion-safe:hover:-translate-y-1",
+        isBiz ? "border-signal bg-signal text-paper" : plan.popular ? "border-signal bg-paper text-signal shadow-[0_18px_42px_-28px_rgba(7,34,72,0.38)]" : "border-line bg-paper text-signal"
+      )}>
+        {plan.popular && <span className="absolute right-5 top-5 rounded-full bg-loop px-3 py-1 text-xs font-bold text-signal">Most Popular</span>}
+        <h3 className="max-w-[70%] font-heading text-xl font-bold leading-tight">{displayName}</h3>
+        <div className="mt-6 flex items-baseline gap-1">
+          <span className="font-heading text-4xl font-extrabold tracking-tight">US${plan.price}</span>
+          <span className={cn("text-sm", isBiz ? "text-paper/75" : "text-ink-soft")}>/ month</span>
+        </div>
+        <div className={cn("mt-5 border-t pt-5", isBiz ? "border-paper/20" : "border-line")}>
+          <p className={cn("text-xs font-semibold uppercase tracking-[0.12em]", isBiz ? "text-paper/70" : "text-ink-soft")}>Download speed</p>
+          <p className="mt-1 font-heading text-3xl font-bold tabular-nums">{formatSpeed(plan.download)}</p>
+          {devices && <p className={cn("mt-4 text-sm font-medium", isBiz ? "text-paper/90" : "text-ink")}>{devices}</p>}
+          {isBiz && <p className="mt-4 text-sm font-medium text-paper/90">One-time activation: {plan.activation}</p>}
+        </div>
+        <button type="button" onClick={() => onSelectPackage?.(plan.id)} className={cn(
+          "mt-auto inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+          isBiz ? "bg-loop text-signal hover:bg-loop-soft focus-visible:outline-paper" : "bg-loop text-signal hover:bg-loop-soft focus-visible:outline-signal"
+        )}>
+          Choose plan <ArrowRight aria-hidden="true" className="h-4 w-4" />
+        </button>
       </article>
     );
   }

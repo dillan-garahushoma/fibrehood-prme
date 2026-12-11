@@ -692,6 +692,19 @@
 .leaflet-tooltip { font-family: inherit; }
 @media (max-width: 639px) { .leaflet-top.leaflet-right { display: none !important; } }
 
+@keyframes partner-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.partner-marquee { overflow: hidden; }
+.partner-marquee__track { animation: partner-marquee 36s linear infinite; }
+.partner-marquee:hover .partner-marquee__track,
+.partner-marquee:focus-within .partner-marquee__track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .partner-marquee__track { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

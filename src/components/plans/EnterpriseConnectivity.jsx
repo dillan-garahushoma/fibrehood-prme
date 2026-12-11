@@ -52,6 +52,31 @@ export default function EnterpriseConnectivity({
     );
   }
 
+  if (variant === "plans") {
+    return (
+      <section className="bg-signal-deep py-14 text-paper sm:py-16">
+        <div className="container-lattice flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="font-heading text-3xl font-bold tracking-tight text-paper sm:text-4xl">Connectivity built around your organisation</h2>
+            <p className="mt-2 text-sm font-semibold text-paper/80">Large enterprise</p>
+            <p className="mt-3 text-xl font-semibold text-loop">Pricing on application</p>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-3 lg:min-w-[42rem]">
+            {FEATURES.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-3 border-t border-paper/20 pt-4 sm:border-t-0 sm:border-l sm:pl-5 sm:pt-0">
+                <Icon className="h-6 w-6 shrink-0 text-loop" strokeWidth={1.75} aria-hidden="true" />
+                <span className="text-sm font-semibold text-paper">{label}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={onTalkToSolutionsTeam} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-loop px-6 text-sm font-bold text-signal transition-colors hover:bg-loop-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper">
+            Talk to our solutions team <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="px-6 py-10">
       <div

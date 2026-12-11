@@ -38,7 +38,7 @@ function MapController({ flyTarget, onReady }) {
   useEffect(() => {
     if (!flyTarget?.nonce) return;
     map.flyTo([flyTarget.lat, flyTarget.lng], flyTarget.zoom ?? 14, { duration: 1.3, easeLinearity: 0.25 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [flyTarget?.nonce]);
 
   return null;
@@ -58,10 +58,20 @@ export function CoverageMap({
   center = ZIM_CENTER,
   zoom = 6,
   interactive = true,
-  ariaLabel
+  ariaLabel,
+  layerVisibility,
+  onLayerVisibilityChange,
+  showLayerControls = true
 }) {
   const [layers, setLayers] = useState([]);
-  const [visibleLayers, setVisibleLayers] = useState({ rollout: true, network: true });
+  const [internalVisibility, setInternalVisibility] = useState({ rollout: true, network: true });
+  const visibleLayers = layerVisibility || internalVisibility;
+
+  const toggleLayer = (id) => {
+    const next = { ...visibleLayers, [id]: !visibleLayers[id] };
+    if (onLayerVisibilityChange) onLayerVisibilityChange(next);
+    else setInternalVisibility(next);
+  };
 
   useEffect(() => {
     let current = true;
@@ -69,7 +79,7 @@ export function CoverageMap({
       .then((loaded) => {
         if (!current) return;
         setLayers(loaded);
-        setVisibleLayers({ rollout: true, network: true });
+        setInternalVisibility({ rollout: true, network: true });
       })
       .catch(() => {
         if (current) setLayers([]);
@@ -106,7 +116,7 @@ export function CoverageMap({
         {interactive && <ZoomControl position="topright" />}
         <MapController flyTarget={flyTarget} onReady={onReady} />
 
-        {areas.map((a) => {
+        {visibleLayers.rollout && areas.map((a) => {
           const active = activeAreaId === a.id;
           const meta = statusMeta(a.status);
           return (
@@ -155,7 +165,7 @@ export function CoverageMap({
         {marker && <Marker position={[marker.lat, marker.lng]} icon={locationIcon} />}
       </MapContainer>
 
-      <fieldset className="absolute left-3 top-3 z-[1000] rounded-2xl border border-paper/80 bg-paper/95 p-2 shadow-[0_12px_30px_-16px_rgba(7,34,72,0.45)] sm:left-5 sm:top-5 sm:p-2.5">
+      {showLayerControls && <fieldset className="absolute left-3 top-3 z-[1000] rounded-2xl border border-paper/80 bg-paper/95 p-2 shadow-[0_12px_30px_-16px_rgba(7,34,72,0.45)] sm:left-5 sm:top-5 sm:p-2.5">
         <legend className="sr-only">Coverage map layers</legend>
         <div className="flex flex-wrap gap-2">
           {[
@@ -166,7 +176,7 @@ export function CoverageMap({
               key={layer.id}
               type="button"
               aria-pressed={Boolean(visibleLayers[layer.id])}
-              onClick={() => setVisibleLayers((current) => ({ ...current, [layer.id]: !current[layer.id] }))}
+              onClick={() => toggleLayer(layer.id)}
               className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal sm:px-4 sm:text-sm ${visibleLayers[layer.id] ? "border-line bg-paper text-signal" : "border-transparent bg-fog text-ink-soft"}`}
             >
               <span aria-hidden="true" className={`h-3.5 w-3.5 rounded ${layer.color} ${visibleLayers[layer.id] ? "opacity-100" : "opacity-30"}`} />
@@ -174,7 +184,7 @@ export function CoverageMap({
             </button>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
 
       {children}
     </div>

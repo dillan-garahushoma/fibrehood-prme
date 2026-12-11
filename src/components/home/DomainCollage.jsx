@@ -26,8 +26,9 @@ export function DomainCollage({ images, videoSrc }) {
           src={src}
           alt={alt}
           fittingType="fill"
+          style={{ transitionTimingFunction: "cubic-bezier(0.16,1,0.3,1)" }}
           className={cn(
-            "h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105",
+            "h-full w-full object-cover transition-transform duration-700  group-hover:scale-105",
             imageClassName
           )}
         />

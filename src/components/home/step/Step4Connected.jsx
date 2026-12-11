@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Activity, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { ConnectionGlobe } from "@/components/home/step/ConnectionGlobe";
 
 export function Step4Connected() {
@@ -34,7 +34,7 @@ export function Step4Connected() {
         </span>
         <div className="leading-tight">
           <p className="text-xs font-bold text-signal">You're connected</p>
-          <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-ink-soft"><Activity className="h-3 w-3 text-emerald-600" aria-hidden="true" /> Live · 99.8% uptime</p>
+          <p className="mt-0.5 text-[10px] text-ink-soft">Connection ready</p>
         </div>
       </motion.div>
     </div>

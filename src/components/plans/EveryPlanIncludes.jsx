@@ -12,7 +12,7 @@ export function EveryPlanIncludes({ items }) {
         <ul className="flex flex-wrap gap-x-5 gap-y-3">
           {items.map((item) => (
             <li key={item.label} className="inline-flex min-h-8 items-center gap-2 text-sm font-medium text-ink-soft">
-              <item.icon aria-hidden="true" className="h-4 w-4 shrink-0 text-signal" strokeWidth={1.75} />
+              {item.icon ? <item.icon aria-hidden="true" className="h-4 w-4 shrink-0 text-signal" strokeWidth={1.75} /> : <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-loop" />}
               {item.label}
             </li>
           ))}

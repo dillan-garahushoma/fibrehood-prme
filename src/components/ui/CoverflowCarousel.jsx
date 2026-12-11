@@ -10,7 +10,7 @@ const ACCENT = "#FFCC00";
 
 export function CoverFlowCarousel({
   items = FIBRE_PRICING,
-  sectionLabel = "FIBREHOOD FIBRE PLANS",
+  sectionLabel = "FIBREHOOD SERVICE PLANS",
   autoplay = true,
   autoplayDelay = 5000,
   className = "",
