@@ -1,13 +1,13 @@
 const NETWORK_PARTNERS = [
-  { name: "African Fibre Networks", src: "/images/partners/african-fibre-networks.jpg" },
-  { name: "Bandwidth & Cloud Services Group", src: "/images/partners/bcs-ea.jpg" },
-  { name: "Powertel Communications", src: "/images/partners/powertel.png" },
-  { name: "Liquid Home", src: "/images/partners/zolconnect.jpg" },
+  { name: "Partner One", src: "/images/partners/partner-1.png" },
+  { name: "Partner Two", src: "/images/partners/partner-2.png" },
+  { name: "Partner Three", src: "/images/partners/partner-3.png" },
+  { name: "Partner Four", src: "/images/partners/partner-4.png" },
 ];
 
 function LogoSet({ suffix = "" }) {
-  return NETWORK_PARTNERS.map(({ name, src }) => <li key={`${suffix}${name}`} className="flex h-28 w-64 shrink-0 items-center justify-center px-8 sm:px-10">
-    <img src={src} alt={suffix ? "" : name} aria-hidden={suffix ? "true" : undefined} loading="lazy" className="max-h-20 max-w-full object-contain" />
+  return NETWORK_PARTNERS.map(({ name, src }) => <li key={`${suffix}${name}`} className="flex h-40 w-96 shrink-0 items-center justify-center px-10 sm:px-12">
+    <img src={src} alt={suffix ? "" : name} aria-hidden={suffix ? "true" : undefined} loading="lazy" className="max-h-32 max-w-full object-contain" />
   </li>);
 }
 

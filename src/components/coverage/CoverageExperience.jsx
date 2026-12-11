@@ -142,7 +142,7 @@ export default function CoverageExperience() {
                 Check coverage <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
-            <button type="button" onClick={useMyLocation} disabled={locating} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-semibold text-ink transition-colors hover:bg-fog disabled:opacity-70 mt-4 sm:mt-0 sm:ml-3">
+            <button type="button" onClick={useMyLocation} disabled={locating} className="mx-auto mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-paper px-6 text-sm font-semibold text-ink transition-colors hover:bg-fog disabled:opacity-70">
               {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4 text-loop" />}
               Use my location
             </button>
